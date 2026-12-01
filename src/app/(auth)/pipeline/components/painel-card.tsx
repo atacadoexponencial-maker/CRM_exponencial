@@ -14,6 +14,8 @@ import { DialogoExcluirContato } from "../../contatos/components/dialogo-excluir
 import { resumoExclusaoPorCard, excluirContatoPorCard, type ResumoExclusao } from "../../contatos/lixeira/actions"
 import { TagsDoContato } from "./tags-do-contato"
 import { DialogoAgendarTarefa } from "./dialogo-agendar-tarefa"
+import { RegistrarCompraDialog } from "../../contatos/[id]/components/registrar-compra-dialog"
+import { atendenteSugeridoDaCompra } from "../../contatos/actions"
 import { formatarNumero } from "@/lib/whatsapp"
 
 interface PainelCardProps {
@@ -44,6 +46,10 @@ export function PainelCard({ card, onFechar, funil = "entrada", onMover, papel, 
   // B60: agendar tarefa da Agenda já presa a este lead
   const [agendarAberto, setAgendarAberto] = useState(false)
   const [tarefaAgendada, setTarefaAgendada] = useState(false)
+  // Registrar compra (pedido do cliente) pelo painel, o mesmo da ficha do contato
+  const [compraRegistrada, setCompraRegistrada] = useState(false)
+  // undefined: ainda carregando; o botão só aparece com a sugestão já pronta
+  const [atendenteDaCompra, setAtendenteDaCompra] = useState<string | null | undefined>(undefined)
   const [painelData, setPainelData] = useState<{ historico: HistoricoEtapa[]; notas: NotaInterna[] }>({ historico: [], notas: [] })
   // Montado com key={card.id} nos funis — cada card abre uma instância nova,
   // então o estado começa como "carregando" e não precisa de reset em effect.
@@ -61,6 +67,14 @@ export function PainelCard({ card, onFechar, funil = "entrada", onMover, papel, 
       .catch(() => {})
       .finally(() => setCarregando(false))
   }, [cardId])
+
+  const contactIdDaCompra = papel && papel !== "atendente" ? card?.contactId : null
+  useEffect(() => {
+    if (!contactIdDaCompra) return
+    atendenteSugeridoDaCompra(contactIdDaCompra)
+      .then(setAtendenteDaCompra)
+      .catch(() => setAtendenteDaCompra(null))
+  }, [contactIdDaCompra])
 
   if (!card) return null
 
@@ -341,6 +355,24 @@ export function PainelCard({ card, onFechar, funil = "entrada", onMover, papel, 
                   nome={card.contato.nome}
                   onAgendada={() => setTarefaAgendada(true)}
                 />
+                {/* Como na ficha do contato: só Admin e Gerente registram compra (o servidor confere) */}
+                {papel && papel !== "atendente" && atendenteDaCompra !== undefined && (
+                  <>
+                    <RegistrarCompraDialog
+                      contactId={card.contactId}
+                      atendentes={atendentes}
+                      atendenteSugeridoId={atendenteDaCompra}
+                      classeDoGatilho="w-full h-8 flex items-center justify-center gap-2 text-sm rounded-lg border border-input transition-colors hover:bg-muted text-muted-foreground hover:text-foreground"
+                      onRegistrada={() => setCompraRegistrada(true)}
+                      onAbrir={() => setCompraRegistrada(false)}
+                    />
+                    {compraRegistrada && (
+                      <p role="status" className="text-xs text-sucesso">
+                        Compra registrada. Ela aparece na <Link href={`/contatos/${card.contactId}`} className="underline">ficha do contato</Link>.
+                      </p>
+                    )}
+                  </>
+                )}
               </>
             )}
           </div>

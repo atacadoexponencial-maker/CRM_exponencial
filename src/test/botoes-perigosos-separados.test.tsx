@@ -16,6 +16,7 @@ vi.mock("@/app/(auth)/pipeline/actions", () => ({
 vi.mock("@/app/(auth)/contatos/actions", () => ({
   atualizarDadosContato: vi.fn(), adicionarTagContato: vi.fn(), removerTagContato: vi.fn(),
   listarTagsContato: vi.fn(async () => []), atualizarObservacoesContato: vi.fn(),
+  atendenteSugeridoDaCompra: vi.fn(async () => null),
 }))
 const resumo = { contactId: "c-1", nome: "Ana", telefone: "5511999990000", funis: [], nomesDosFunis: {}, conversas: 0, mensagens: 0 }
 vi.mock("@/app/(auth)/contatos/lixeira/actions", () => ({

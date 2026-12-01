@@ -66,7 +66,8 @@ function Zona({
         if (cardId) onSoltar(cardId, e.dataTransfer.getData("deEtapa"))
       }}
       className={cn(
-        "flex h-16 flex-1 items-center justify-center gap-2 rounded-lg border-2 border-dashed bg-card text-sm font-medium transition-colors sm:w-48 sm:flex-none",
+        // Em tela curta (notebook), a faixa fica baixa para cobrir menos das colunas
+        "pointer-events-auto flex h-16 flex-1 items-center justify-center gap-2 rounded-lg border-2 border-dashed bg-card text-sm font-medium transition-colors sm:w-48 sm:flex-none [@media(max-height:720px)]:h-10",
         ESTILO[tom].base,
         sobre && ESTILO[tom].ativo
       )}
@@ -106,8 +107,9 @@ export function ZonasDeAcaoRapida({ arrastando, funil, etapas, onMover, onExclui
   return (
     <>
       {arrastando && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-4">
-          <div className="pointer-events-auto flex w-full max-w-2xl gap-3 rounded-xl border bg-background/95 p-3 shadow-lg backdrop-blur sm:w-auto">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-4 [@media(max-height:720px)]:pb-2">
+          {/* Só os botões recebem o card: fora deles (borda e vãos), o arraste passa para a coluna que está embaixo */}
+          <div className="flex w-full max-w-2xl gap-3 rounded-xl border bg-background/95 p-3 shadow-lg backdrop-blur sm:w-auto [@media(max-height:720px)]:p-2">
             {etapas.map((z) => (
               <Zona
                 key={z.etapaId}

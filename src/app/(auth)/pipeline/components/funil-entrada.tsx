@@ -183,7 +183,7 @@ export function FunilEntrada({ cards, papel, atendentes, funis = [] }: FunilEntr
 
       {/* Kanban */}
       <div className="flex-1 overflow-x-auto overflow-y-hidden">
-        <div className="flex h-full items-start px-4 pt-5 sm:px-6 lg:px-8">
+        <div className="flex h-full items-stretch px-4 pt-5 sm:px-6 lg:px-8">
           {ETAPAS_ENTRADA.map((etapa) => {
             const cardsColuna = cardsFiltrados.filter((c) => c.etapa === etapa.id)
             return (
