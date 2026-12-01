@@ -49,6 +49,9 @@ export function ColunaKanban({ titulo, etapaId, cards, alertaVisual, cor, destaq
   const { quantidade, soma } = resumoDaColuna(cards)
 
   return (
+    // A coluna vai até o pé do quadro (items-stretch nos funis): a parte vazia abaixo
+    // dos cards também recebe o card arrastado. Antes ela acabava no último card, e
+    // soltar ali mostrava o cursor de bloqueio (notebook da Silvia, 01/12/2026).
     <section
       aria-label={titulo}
       data-etapa={etapaId}
