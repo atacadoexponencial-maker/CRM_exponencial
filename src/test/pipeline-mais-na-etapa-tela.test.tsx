@@ -18,7 +18,14 @@ vi.mock("@/app/(auth)/pipeline/actions", () => ({
   criarCardNaEtapa: (...a: unknown[]) => criarCardNaEtapa(...a),
 }))
 vi.mock("@/app/(auth)/contatos/lixeira/actions", () => ({ resumoExclusaoPorCard: vi.fn(), excluirContatoPorCard: vi.fn() }))
-vi.mock("@/app/(auth)/contatos/actions", () => ({ adicionarTagContato: vi.fn(), listarTagsContato: vi.fn(async () => []), removerTagContato: vi.fn() }))
+vi.mock("@/app/(auth)/contatos/actions", () => ({
+  adicionarTagContato: vi.fn(),
+  listarTagsContato: vi.fn(async () => []),
+  removerTagContato: vi.fn(),
+  registrarCompra: vi.fn(async () => ({})),
+  // Quem o "Registrar compra" do painel traz marcado (01/12/2026)
+  atendenteSugeridoDaCompra: vi.fn(async () => "u-gerente"),
+}))
 
 import { FunilEntrada } from "@/app/(auth)/pipeline/components/funil-entrada"
 import { FunilPersonalizado } from "@/app/(auth)/pipeline/components/funil-personalizado"
@@ -72,5 +79,21 @@ describe("\"+\" na etapa e ficha completa", () => {
     fireEvent.click(screen.getByText("Loja Março"))
     const link = await screen.findByRole("link", { name: /Abrir ficha completa/ })
     expect(link.getAttribute("href")).toBe("/contatos/c-1")
+  })
+
+  it("o painel do card tem \"Registrar compra\" para Admin e Gerente, com o atendente sugerido já marcado", async () => {
+    const atendentes = [{ id: "u-gerente", nome: "Gerente" }, { id: "u-outro", nome: "Outro" }]
+    const { unmount } = render(<FunilEntrada cards={[CARD]} papel="gerente" atendentes={atendentes} />)
+    fireEvent.click(screen.getByText("Loja Março"))
+    fireEvent.click(await screen.findByRole("button", { name: /Registrar compra/ }))
+    expect(screen.getByRole("dialog", { name: "Registrar compra" })).toBeTruthy()
+    expect((screen.getByLabelText("Atendente responsável pela venda") as HTMLSelectElement).value).toBe("u-gerente")
+    unmount()
+
+    // Atendente não registra compra (o servidor também recusa)
+    render(<FunilEntrada cards={[CARD]} papel="atendente" atendentes={atendentes} />)
+    fireEvent.click(screen.getByText("Loja Março"))
+    await screen.findByRole("link", { name: /Abrir ficha completa/ })
+    expect(screen.queryByRole("button", { name: /Registrar compra/ })).toBeNull()
   })
 })

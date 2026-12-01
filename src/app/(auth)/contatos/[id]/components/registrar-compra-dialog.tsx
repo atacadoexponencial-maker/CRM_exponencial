@@ -34,9 +34,15 @@ interface RegistrarCompraDialogProps {
   atendentes?: Array<{ id: string; nome: string }>
   /** B30-01: quem vem marcado ao abrir (atendente do contato, senão quem registra). */
   atendenteSugeridoId?: string | null
+  /** Painel do card no Pipeline: o botão segue o estilo dos outros botões do painel. */
+  classeDoGatilho?: string
+  /** Avisa quem abriu que a compra foi gravada (o painel do card mostra a confirmação). */
+  onRegistrada?: () => void
+  /** Avisa que o diálogo abriu (o painel do card tira a confirmação da compra anterior). */
+  onAbrir?: () => void
 }
 
-export function RegistrarCompraDialog({ contactId, atendentes = [], atendenteSugeridoId = null }: RegistrarCompraDialogProps) {
+export function RegistrarCompraDialog({ contactId, atendentes = [], atendenteSugeridoId = null, classeDoGatilho, onRegistrada, onAbrir }: RegistrarCompraDialogProps) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [erroGeral, setErroGeral] = useState<string | null>(null)
@@ -71,12 +77,17 @@ export function RegistrarCompraDialog({ contactId, atendentes = [], atendenteSug
     }
     setOpen(false)
     reset(valoresIniciais)
+    onRegistrada?.()
     router.refresh()
   }
 
   function handleOpenChange(isOpen: boolean) {
     setOpen(isOpen)
-    if (!isOpen) {
+    if (isOpen) {
+      // A sugestão de atendente pode chegar depois de o diálogo montar (painel do card)
+      reset(valoresIniciais)
+      onAbrir?.()
+    } else {
       reset(valoresIniciais)
       setErroGeral(null)
     }
@@ -84,7 +95,7 @@ export function RegistrarCompraDialog({ contactId, atendentes = [], atendenteSug
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button size="sm" variant="outline" />}>
+      <DialogTrigger render={classeDoGatilho ? <button type="button" className={classeDoGatilho} /> : <Button size="sm" variant="outline" />}>
         <ShoppingBag className="size-3.5" />
         Registrar compra
       </DialogTrigger>

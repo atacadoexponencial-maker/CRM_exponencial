@@ -29,7 +29,7 @@ import { buscarEGuardarFotoDoContato, urlAssinadaDaFoto } from "@/lib/whatsapp/f
 import { dispararCamposAlterados, dispararDadosAlterados, dispararTagAdicionada } from "@/lib/automacoes/gatilhos-do-crm"
 import { normalizarWhatsapp, TELEFONE_INVALIDO } from "@/lib/telefone"
 import { perfilDoMapa, perfisRfvDosContatos } from "@/lib/perfil-rfv-do-contato"
-import { esquemaCompra, type CompraEntrada, type FormaPagamento, type OrigemCompra } from "@/lib/compras"
+import { atendenteSugerido, esquemaCompra, type CompraEntrada, type FormaPagamento, type OrigemCompra } from "@/lib/compras"
 import { normalizarUf, UF_INVALIDA } from "@/lib/uf"
 import { canonicoDoValor, type EntradaDoCampo, type ValorGuardado } from "@/lib/campos-personalizados"
 import { camposDaEmpresa, conferirEntradas, gravarValores, valoresDosContatos } from "@/lib/campos-personalizados-servidor"
@@ -840,6 +840,17 @@ export async function listarAtendentesAtivos(): Promise<Array<{ id: string; nome
     .eq("status", "active")
     .order("name")
   return (data ?? []).map((p) => ({ id: p.id, nome: p.name }))
+}
+
+/**
+ * Painel do card no Pipeline: quem o "Registrar compra" traz marcado, pela mesma
+ * regra da ficha do contato (o atendente do contato, senão quem está registrando).
+ */
+export async function atendenteSugeridoDaCompra(contactId: string): Promise<string | null> {
+  const { supabase, user } = await sessaoAtual()
+  if (!user) return null
+  const { data } = await supabase.from("contacts").select("atendente_id").eq("id", contactId).maybeSingle()
+  return atendenteSugerido(data?.atendente_id, user.id)
 }
 
 export async function registrarCompra(
