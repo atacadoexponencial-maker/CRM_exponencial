@@ -12,6 +12,7 @@
 // `receberMensagem` é a porta: reação e aviso de sistema ALTERAM uma mensagem
 // existente, e os demais tipos criam mensagem nova.
 
+import { after } from "next/server"
 import type { createServiceClient } from "@/integrations/supabase/service"
 import { tipoDaMensagemParaRegras } from "@/lib/automacoes/contexto"
 import { dispararAutomacoes } from "@/lib/automacoes/fila"
@@ -337,7 +338,12 @@ export async function registrarMensagemRecebida({
 
   // B29-02: por último, e sem derrubar nada: a mensagem já está gravada,
   // transmitida e com as regras na fila. Contato já conferido sai na hora.
-  await buscarEGuardarFotoDoContato({ svc: supabase, workspaceId, contactId, telefone: identificador, connectionId })
+  // Roda depois da resposta: a busca pode levar até 10 s, e o gateway desiste
+  // em 10 s e só reentrega 1 minuto depois, segurando as mensagens seguintes
+  // do contato atrás dessa.
+  await depoisDaResposta(() =>
+    buscarEGuardarFotoDoContato({ svc: supabase, workspaceId, contactId, telefone: identificador, connectionId }).then(() => {})
+  )
 
   return { contactId, conversationId, messageId: inserida?.id ?? null, conversaCriada }
 }
@@ -710,4 +716,16 @@ export async function receberMensagem({
   })
 
   return { tratamento: "mensagem", ...registrada }
+}
+
+/**
+ * Agenda o trabalho para depois da resposta. Fora de uma requisição (script,
+ * teste), `after` lança erro, e o trabalho roda na hora.
+ */
+async function depoisDaResposta(trabalho: () => Promise<void>): Promise<void> {
+  try {
+    after(trabalho)
+  } catch {
+    await trabalho()
+  }
 }

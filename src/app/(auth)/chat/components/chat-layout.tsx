@@ -15,6 +15,10 @@ import type { Alcance } from "@/lib/alcance"
 import { aplicarAtualizacaoDaConversa, type LinhaDaConversa } from "../conversa-atualizada"
 import type { Mensagem } from "../tipos-mensagem"
 import { aplicarMensagemRecebida, aplicarStatus, confirmarEnvio } from "../mensagens-locais"
+import { mesclarConversasRecentes, mesclarMensagensDoServidor } from "../ressincronizar"
+
+/** Cursor da primeira página da caixa: toda conversa tem atividade antes disto. */
+const TOPO_DA_CAIXA = "9999-12-31T23:59:59.999Z"
 
 interface ChatLayoutProps {
   conversas: Conversa[]
@@ -62,6 +66,31 @@ export function ChatLayout({ conversas, temMaisConversas = false, papel, alcance
   // e só abre ao clicar no nome do contato; no celular, cobre a tela.
   const [fichaAberta, setFichaAberta] = useState(false)
   const [isPending, startTransition] = useTransition()
+
+  // Aviso em tempo real perdido enquanto a conexão estava fora: relê a conversa
+  // aberta e o topo da caixa. Fica numa ref para os canais, abertos uma vez só,
+  // chamarem sempre a versão com a conversa aberta agora.
+  const ressincronizar = useRef<() => void>(() => {})
+  useEffect(() => {
+    ressincronizar.current = () => {
+      const ativa = conversaAtivaId
+      carregarMaisConversas(TOPO_DA_CAIXA)
+        .then((recentes) => setConversasState((prev) => mesclarConversasRecentes(prev, recentes)))
+        .catch(() => {})
+      // As outras conversas já carregadas são relidas quando forem abertas de novo
+      setMensagensLocais((prev) => (ativa && prev[ativa] !== undefined ? { [ativa]: prev[ativa] } : {}))
+      if (!ativa) return
+      buscarMensagens(ativa)
+        .then((msgs) =>
+          setMensagensLocais((prev) => {
+            const tela = prev[ativa]
+            if (tela === undefined) return prev
+            return { ...prev, [ativa]: mesclarMensagensDoServidor(msgs, tela) }
+          })
+        )
+        .catch(() => {})
+    }
+  })
 
   useEffect(() => {
     const supabase = createClient()
@@ -209,17 +238,33 @@ export function ChatLayout({ conversas, temMaisConversas = false, papel, alcance
     // dos cookies não é repassada ao tempo real sozinha; renovações do token,
     // sim, pelo próprio cliente.
     let encerrado = false
+    // O canal volta sozinho depois de uma queda, mas o que chegou durante ela não
+    // é reenviado. A primeira entrada não relê: a página acabou de carregar.
+    let jaEntrou = false
+    const aoMudarEstado = (estado: string) => {
+      if (estado !== "SUBSCRIBED") return
+      if (jaEntrou) ressincronizar.current()
+      jaEntrou = true
+    }
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (session) await supabase.realtime.setAuth(session.access_token)
       if (!encerrado) {
         channel.subscribe()
-        canalMensagens.subscribe()
+        canalMensagens.subscribe(aoMudarEstado)
         canalSemResponsavel?.subscribe()
       }
     })
 
+    // Aba em segundo plano ou notebook hibernando: o navegador pode segurar a
+    // conexão sem que ela chegue a cair. Ao voltar, relê.
+    const aoVoltarParaAba = () => {
+      if (document.visibilityState === "visible") ressincronizar.current()
+    }
+    document.addEventListener("visibilitychange", aoVoltarParaAba)
+
     return () => {
       encerrado = true
+      document.removeEventListener("visibilitychange", aoVoltarParaAba)
       supabase.removeChannel(channel)
       supabase.removeChannel(canalMensagens)
       if (canalSemResponsavel) supabase.removeChannel(canalSemResponsavel)

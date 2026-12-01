@@ -8,6 +8,16 @@ vi.mock("@/lib/whatsapp/realtime", () => ({
 }))
 
 vi.mock("@/lib/whatsapp/foto-de-perfil", () => ({ buscarEGuardarFotoDoContato: vi.fn().mockResolvedValue("guardada") }))
+
+// `after` do Next: fora de uma requisição ele lança, e o trabalho roda na hora.
+// Com `capturar` ligado, faz como na Vercel: guarda o trabalho para depois da resposta.
+const depois = vi.hoisted(() => ({ capturar: null as null | Array<() => Promise<void>> }))
+vi.mock("next/server", () => ({
+  after: (trabalho: () => Promise<void>) => {
+    if (!depois.capturar) throw new Error("after fora de uma requisição")
+    depois.capturar.push(trabalho)
+  },
+}))
 vi.mock("@/lib/automacoes/fila", () => ({
   dispararAutomacoes: vi.fn().mockResolvedValue(undefined),
 }))
@@ -542,6 +552,26 @@ describe("B29-02 — foto de perfil no recebimento", () => {
     expect(buscarEGuardarFotoDoContato).toHaveBeenCalledTimes(1)
     expect(buscarEGuardarFotoDoContato).toHaveBeenCalledWith({ svc: supabase, workspaceId: WORKSPACE, contactId: "contato-novo", telefone: TEXTO.from, connectionId: "cx-gw" })
     expect(gravadaAntes).toBe(true)
+  })
+
+  it("atraso: a foto é buscada depois da resposta ao gateway, para a resposta não passar dos 10 s em que ele desiste", async () => {
+    const { supabase, escritas } = supabaseFalso()
+    depois.capturar = []
+    try {
+      const resultado = await registrarMensagemRecebida({ supabase, workspaceId: WORKSPACE, evento: TEXTO, recebidoEm: RECEBIDO_EM, connectionId: "cx-gw" })
+
+      // A resposta já pode sair: mensagem gravada e transmitida, foto ainda não pedida
+      expect(resultado.messageId).toBe("mensagem-nova")
+      expect(escritaDe(escritas, "messages", "insert")).toBeDefined()
+      expect(transmitirMensagem).toHaveBeenCalled()
+      expect(buscarEGuardarFotoDoContato).not.toHaveBeenCalled()
+      expect(depois.capturar).toHaveLength(1)
+
+      await depois.capturar[0]()
+      expect(buscarEGuardarFotoDoContato).toHaveBeenCalledWith({ svc: supabase, workspaceId: WORKSPACE, contactId: "contato-novo", telefone: TEXTO.from, connectionId: "cx-gw" })
+    } finally {
+      depois.capturar = null
+    }
   })
 
   it("CA-B29-10: a busca que falha não atrapalha a mensagem: gravada, transmitida e com as regras na fila", async () => {
