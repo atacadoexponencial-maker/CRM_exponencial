@@ -60,7 +60,7 @@ describe("ficha do contato no chat", () => {
     expect(screen.getByText("Abrir perfil completo").closest("a")?.getAttribute("href")).toBe("/contatos/c-1")
   })
 
-  it("admin e gerente editam no lugar: cidade salva com os outros campos como estão; tag nova adicionada", async () => {
+  it("editam no lugar: cidade salva sozinha, sem regravar o nome; tag nova adicionada", async () => {
     render(<PainelContato conversa={CONVERSA} conversaId="conv-1" onFechar={vi.fn()} onConversaAtualizada={vi.fn()} podeEditar />)
     await waitFor(() => expect(screen.getByText("Fortaleza")).toBeTruthy())
 
@@ -69,7 +69,8 @@ describe("ficha do contato no chat", () => {
     fireEvent.change(campo, { target: { value: "Recife" } })
     fireEvent.keyDown(campo, { key: "Enter" })
     await waitFor(() => expect(screen.getByText("Recife")).toBeTruthy())
-    expect(atualizar).toHaveBeenCalledWith("c-1", { nome: "Marcelle", tipo: "lojista", cidade: "Recife", icp: "primeira_vez" })
+    // 02/12/2026: só o campo mudado; antes o nome ia junto, como o telefone quando faltava
+    expect(atualizar).toHaveBeenCalledWith("c-1", { cidade: "Recife" })
 
     const tag = screen.getByLabelText("Nova tag") as HTMLInputElement
     fireEvent.change(tag, { target: { value: "Atacado" } })

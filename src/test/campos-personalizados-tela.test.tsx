@@ -204,12 +204,13 @@ describe("B38-01 — campos personalizados na tela", () => {
     expect(salvarCamposDoContato).not.toHaveBeenCalled()
   })
 
-  it("CA-B38-19: should deixar o Atendente editar os campos personalizados, sem mexer nos dados fixos", () => {
+  it("CA-B38-19: should deixar o Atendente editar os campos personalizados e, desde 02/12/2026, os dados fixos", () => {
     abrirPerfil([{ id: "c", nome: "CNPJ", tipo: "texto", opcoes: [], valor: null }], "atendente")
-    // B48-19: o Editar é um só; para o Atendente ele abre só os campos personalizados
+    // B48-19: o Editar é um só. Relato da D'Rô (02/12/2026): o atendente também muda o nome
     fireEvent.click(within(screen.getByText("Dados do contato").closest("section") as HTMLElement).getByRole("button", { name: "Editar" }))
     expect(screen.getByLabelText("CNPJ")).toBeInTheDocument()
-    expect(screen.queryByLabelText("Cidade")).toBeNull()
+    expect(screen.getByLabelText("Cidade")).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Nome/)).toBeInTheDocument()
   })
 
   it("CA-B38-24: should esconder o bloco quando a empresa não tem campos", () => {

@@ -84,8 +84,6 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
   const [rascunhoCampos, setRascunhoCampos] = useState<Record<string, EntradaDoCampo>>({})
   const [errosCampos, setErrosCampos] = useState<Record<string, string>>({})
   const [salvandoEdicao, setSalvandoEdicao] = useState(false)
-  // O Atendente não muda os dados fixos, mas preenche os campos personalizados
-  const podeEditarDados = papel !== "atendente"
   const temCampos = !!contactId && camposPersonalizados.length > 0
   const campoDaTag = useCampoDeTag()
   const novaTag = campoDaTag.valor
@@ -239,8 +237,11 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
     router.refresh()
   }
 
-  /** Grava os dados (quem pode) e os campos personalizados num Salvar só. */
-  async function salvarEdicao(data: EditFormData | null) {
+  /**
+   * Grava os dados e os campos personalizados num Salvar só. Desde 02/12/2026 o
+   * atendente também edita os dados fixos (relato da D'Rô: o nome ficava o número).
+   */
+  async function salvarEdicao(data: EditFormData) {
     setErroEdicao(null)
     const daTela = temCampos ? conferirCampos(camposPersonalizados, rascunhoCampos) : {}
     setErrosCampos(daTela)
@@ -248,18 +249,16 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
 
     setSalvandoEdicao(true)
     try {
-      if (data) {
-        const resultado = await atualizarDadosContato(contato!.id, {
-          nome: data.nome,
-          tipo: data.tipo || null,
-          cidade: data.cidade || null,
-          uf: data.uf || null,
-          icp: data.icp || null,
-        })
-        if (resultado.erro) {
-          setErroEdicao(resultado.erro)
-          return
-        }
+      const resultado = await atualizarDadosContato(contato!.id, {
+        nome: data.nome,
+        tipo: data.tipo || null,
+        cidade: data.cidade || null,
+        uf: data.uf || null,
+        icp: data.icp || null,
+      })
+      if (resultado.erro) {
+        setErroEdicao(resultado.erro)
+        return
       }
       if (temCampos) {
         const r = await salvarCamposDoContato(contactId!, rascunhoCampos)
@@ -281,7 +280,7 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
     }
   }
 
-  const salvar = podeEditarDados ? handleSubmit(salvarEdicao) : () => salvarEdicao(null)
+  const salvar = handleSubmit(salvarEdicao)
 
   return (
     <div className={cn(CLASSE_DA_PAGINA, "space-y-6 *:max-w-3xl")}>
@@ -414,7 +413,7 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Dados do contato</h2>
-              {!editando && (podeEditarDados || temCampos) && (
+              {!editando && (
                 <Button size="sm" variant="outline" onClick={iniciarEdicao}>
                   <Pencil className="size-3.5" />
                   Editar
@@ -422,7 +421,7 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
               )}
             </div>
 
-            {editando && podeEditarDados ? (
+            {editando ? (
               <form
                 onSubmit={(e) => {
                   e.preventDefault()

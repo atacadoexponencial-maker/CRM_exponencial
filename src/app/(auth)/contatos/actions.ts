@@ -471,9 +471,18 @@ export async function buscarDadosContato(id: string): Promise<ContatoPerfil | nu
   }
 }
 
+/**
+ * Grava os dados fixos do contato. Campo ausente (`undefined`) fica como está: a
+ * ficha do chat muda um de cada vez, e antes regravava o nome com o telefone
+ * quando o contato não tinha nome.
+ *
+ * 02/12/2026 (relato da D'Rô): o atendente também edita, nos contatos que ele vê.
+ * A RLS de `contacts` só deixa admin e gerente atualizarem; como nas observações
+ * (QA M7), a leitura passa pela RLS e a chave de serviço grava só estes campos.
+ */
 export async function atualizarDadosContato(
   id: string,
-  dados: { nome: string; tipo?: string | null; cidade?: string | null; uf?: string | null; icp?: string | null }
+  dados: { nome?: string | null; tipo?: string | null; cidade?: string | null; uf?: string | null; icp?: string | null }
 ): Promise<{ erro?: string }> {
   const supabase = await createClient()
 
@@ -482,46 +491,58 @@ export async function atualizarDadosContato(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("workspace_id")
     .eq("id", user.id)
     .single()
 
   if (!profile) return { erro: "Perfil não encontrado" }
-  if (profile.role === "atendente") return { erro: "Sem permissão para editar contatos" }
 
-  // QA M14 (06/10): nome só com espaços não vale.
-  const nome = dados.nome.trim()
-  if (!nome) return { erro: "Informe o nome do contato." }
-  if (nome.length > 120) return { erro: "O nome passa de 120 caracteres." }
+  // A leitura passa pela RLS: admin e gerente veem todos; o atendente, só os que pode ver (B63).
+  // B11-06: é também o antes, para o gatilho "dado do contato alterado" só disparar no que mudou
+  const { data: antes } = await supabase
+    .from("contacts")
+    .select("workspace_id, name, tipo, cidade, uf, icp")
+    .eq("id", id)
+    .maybeSingle()
+
+  if (!antes || antes.workspace_id !== profile.workspace_id) return { erro: "Contato não encontrado" }
+
+  let nome = antes.name
+  if (dados.nome !== undefined && dados.nome !== null) {
+    // QA M14 (06/10): nome só com espaços não vale.
+    nome = dados.nome.trim()
+    if (!nome) return { erro: "Informe o nome do contato." }
+    if (nome.length > 120) return { erro: "O nome passa de 120 caracteres." }
+  }
   // B32-02: UF só da lista das 27, ou vazia.
-  const uf = normalizarUf(dados.uf)
+  const uf = dados.uf === undefined ? antes.uf : normalizarUf(dados.uf)
   if (uf === undefined) return { erro: UF_INVALIDA }
 
-  // B11-06: o antes, para o gatilho "dado do contato alterado" só disparar no que mudou
-  const { data: antes } = await supabase.from("contacts").select("workspace_id, name, tipo, cidade, uf, icp").eq("id", id).maybeSingle()
-
-  const depois = { tipo: dados.tipo ?? null, cidade: dados.cidade ?? null }
-  const { error } = await supabase
+  const depois = {
+    tipo: dados.tipo === undefined ? antes.tipo : dados.tipo,
+    cidade: dados.cidade === undefined ? antes.cidade : dados.cidade,
+  }
+  const icp = dados.icp === undefined ? antes.icp : dados.icp
+  const { error } = await createServiceClient()
     .from("contacts")
-    .update({ name: nome, ...depois, uf, icp: dados.icp ?? null })
+    .update({ name: nome, ...depois, uf, icp })
     .eq("id", id)
+    .eq("workspace_id", profile.workspace_id)
 
   if (error) return { erro: "Erro ao salvar. Tente novamente." }
 
-  if (antes) {
-    await dispararDadosAlterados(antes.workspace_id, id, antes, depois)
-    // B53-10: "Dados editados" na timeline, só com o que mudou
-    await registrarEdicao(supabase, {
-      workspaceId: antes.workspace_id,
-      contactId: id,
-      autorId: user.id,
-      campos: camposQueMudaram(
-        { name: "Nome", tipo: "Tipo", cidade: "Cidade", uf: "UF", icp: "ICP" },
-        antes,
-        { name: nome, ...depois, uf, icp: dados.icp ?? null }
-      ),
-    })
-  }
+  await dispararDadosAlterados(antes.workspace_id, id, antes, depois)
+  // B53-10: "Dados editados" na timeline, só com o que mudou
+  await registrarEdicao(supabase, {
+    workspaceId: antes.workspace_id,
+    contactId: id,
+    autorId: user.id,
+    campos: camposQueMudaram(
+      { name: "Nome", tipo: "Tipo", cidade: "Cidade", uf: "UF", icp: "ICP" },
+      antes,
+      { name: nome, ...depois, uf, icp }
+    ),
+  })
 
   return {}
 }
