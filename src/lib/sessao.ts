@@ -2,6 +2,14 @@ import { cache } from "react"
 import { redirect } from "next/navigation"
 import { createClient } from "@/integrations/supabase/server"
 
+/**
+ * Para onde vai quem está logado mas não tem perfil que possa ler (conta desativada:
+ * o banco esconde o perfil inativo do próprio dono). Mandar para "/login" puro fechava
+ * um laço: o porteiro vê a sessão válida e devolve ao Dashboard, que manda de volta.
+ * Com o motivo, o porteiro apaga a sessão e a tela de login explica.
+ */
+export const LOGIN_SEM_PERFIL = "/login?motivo=desativada"
+
 export type PerfilDaSessao = {
   id: string
   role: string
