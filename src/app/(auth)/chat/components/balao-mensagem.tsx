@@ -291,6 +291,21 @@ function ConteudoMensagem({ mensagem, termoBusca, isEnviada }: { mensagem: Mensa
   }
 }
 
+/**
+ * 02/12/2026: o texto que o contato manda junto da imagem, do vídeo ou do documento.
+ * Era gravado e nunca aparecia (relato da Shallon). Quando a mídia não chegou, o
+ * conteúdo já é a própria legenda: não repete.
+ */
+function LegendaDaMidia({ mensagem, termoBusca }: { mensagem: Mensagem; termoBusca: string }) {
+  if (!mensagem.legenda || mensagem.legenda === mensagem.conteudo) return null
+  if (mensagem.tipo !== "imagem" && mensagem.tipo !== "video" && mensagem.tipo !== "documento") return null
+  return (
+    <p data-testid="legenda-da-midia" className="mt-1.5 whitespace-pre-wrap break-words">
+      {textoComDestaque(mensagem.legenda, termoBusca)}
+    </p>
+  )
+}
+
 interface BalaoMensagemProps {
   mensagem: Mensagem
   termoBusca?: string
@@ -364,7 +379,10 @@ export function BalaoMensagem({ mensagem, termoBusca = "", onResponder }: BalaoM
         {mensagem.apagada ? (
           <span className="italic text-muted-foreground">Mensagem apagada</span>
         ) : (
-          <ConteudoMensagem mensagem={mensagem} termoBusca={termoBusca} isEnviada={isEnviada} />
+          <>
+            <ConteudoMensagem mensagem={mensagem} termoBusca={termoBusca} isEnviada={isEnviada} />
+            <LegendaDaMidia mensagem={mensagem} termoBusca={termoBusca} />
+          </>
         )}
 
         <div className="flex items-center justify-end gap-1 mt-1">

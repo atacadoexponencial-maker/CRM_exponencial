@@ -27,6 +27,8 @@ export type MensagemTransmitida = {
   /** Nome original do arquivo e a prévia, quando houver. */
   media_filename?: string | null
   media_thumbnail_url?: string | null
+  /** Texto que veio junto da mídia; sem ele, a tela aberta mostrava só o arquivo. */
+  media_caption?: string | null
 }
 
 async function enviarAoRealtime(mensagens: Array<{ topic: string; event: string; payload: unknown }>): Promise<void> {

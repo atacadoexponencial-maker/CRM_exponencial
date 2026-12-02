@@ -25,4 +25,6 @@ export interface Mensagem {
   /** Nome original do documento e a prévia dele, quando houver (20/10/2026). */
   nomeDoArquivo?: string
   miniatura?: string
+  /** Texto que veio junto da imagem, do vídeo ou do documento (02/12/2026). */
+  legenda?: string
 }
