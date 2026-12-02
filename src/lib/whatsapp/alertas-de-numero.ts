@@ -12,6 +12,7 @@
 // continua alto a cada leitura da tela, não enche a central de linhas iguais.
 
 import type { createServiceClient } from "@/integrations/supabase/service"
+import { TEXTO_DO_MOTIVO } from "./gateway/estado"
 
 type ServiceClient = ReturnType<typeof createServiceClient>
 
@@ -84,6 +85,24 @@ export async function resolverAlertaDeNumero({
     .update({ resolved_at: new Date().toISOString() })
     .eq("connection_id", connectionId)
     .in("tipo", tipos)
+    .is("resolved_at", null)
+}
+
+/**
+ * Número removido não tem mais o que avisar: fecha tudo o que estiver aberto dele.
+ * Sem isto, o alerta de "número desconectado" ficava na central para sempre.
+ */
+export async function resolverAlertasDoNumeroRemovido({
+  supabase,
+  connectionId,
+}: {
+  supabase: ServiceClient
+  connectionId: string
+}): Promise<void> {
+  await supabase
+    .from("operational_alerts")
+    .update({ resolved_at: new Date().toISOString() })
+    .eq("connection_id", connectionId)
     .is("resolved_at", null)
 }
 
@@ -200,7 +219,7 @@ type LinhaDeAlerta = {
   queued_count: number | null
   created_at: string
   connection_id: string | null
-  conexao: { phone_number: string | null; display_name: string | null } | null
+  conexao: { phone_number: string | null; display_name: string | null; status?: string | null } | null
 }
 
 /** O mínimo que a leitura precisa de um cliente Supabase. */
@@ -238,16 +257,22 @@ export async function listarAlertasDeNumero(
   const { data } = await supabase
     .from("operational_alerts")
     .select(
-      "id, tipo, motivo, queued_count, created_at, connection_id, conexao:whatsapp_connections!connection_id(phone_number, display_name)"
+      "id, tipo, motivo, queued_count, created_at, connection_id, conexao:whatsapp_connections!connection_id(phone_number, display_name, status)"
     )
     .eq("workspace_id", workspaceId)
     .is("resolved_at", null)
     .order("created_at", { ascending: false })
 
-  return (data ?? []).map((linha) => ({
+  // Alerta de número removido não aparece: não há mais o que fazer com ele. A remoção
+  // já fecha os abertos; este filtro cobre os que ficaram de antes.
+  const visiveis = (data ?? []).filter((linha) => linha.conexao?.status !== "removed")
+
+  return visiveis.map((linha) => ({
     id: linha.id,
     tipo: linha.tipo as TipoAlertaDeNumero,
-    motivo: linha.motivo,
+    // O gateway manda o motivo no vocabulário do contrato ("connection_lost"): a tela
+    // recebe a frase em português. Motivo que já é frase, ou código novo, passa como veio.
+    motivo: linha.motivo ? (TEXTO_DO_MOTIVO[linha.motivo] ?? linha.motivo) : null,
     mensagensParadas: linha.queued_count,
     criadoEm: linha.created_at,
     connectionId: linha.connection_id,

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { sessaoAtual } from "@/lib/sessao"
+import { LOGIN_SEM_PERFIL, sessaoAtual } from "@/lib/sessao"
 import { cabecalhoDoDia } from "@/lib/painel-dashboard"
 import { buscarPainelDashboard, listarEsperandoResposta, listarParaHoje } from "./actions"
 import { DashboardClient } from "./components/dashboard-client"
@@ -13,7 +13,7 @@ export default async function DashboardPage() {
   const { supabase, user, perfil } = await sessaoAtual()
   if (!user) redirect("/login")
 
-  if (!perfil) redirect("/login")
+  if (!perfil) redirect(LOGIN_SEM_PERFIL)
 
   // B36-04: os blocos novos (Para hoje, Esperando resposta) saem junto com as métricas.
   // B38-07: e os campos personalizados, para o filtro por campo
@@ -30,7 +30,7 @@ export default async function DashboardPage() {
     listarCamposDaEmpresa(),
   ])
 
-  if (!painel) redirect("/login")
+  if (!painel) redirect(LOGIN_SEM_PERFIL)
 
   const atendentes = (atendentesData ?? []).map((a) => ({ id: a.id, nome: a.name }))
 

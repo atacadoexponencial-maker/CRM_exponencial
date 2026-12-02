@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { sessaoAtual } from "@/lib/sessao"
+import { LOGIN_SEM_PERFIL, sessaoAtual } from "@/lib/sessao"
 import { listarAlertas } from "./actions"
 import { AlertasClient } from "./alertas-client"
 import { CLASSE_DA_PAGINA } from "@/lib/pagina"
@@ -11,7 +11,7 @@ export default async function AlertasPage() {
   if (!user) redirect("/login")
 
   const dados = await listarAlertas()
-  if (!dados) redirect("/login")
+  if (!dados) redirect(LOGIN_SEM_PERFIL)
 
   return (
     <div className={CLASSE_DA_PAGINA}>

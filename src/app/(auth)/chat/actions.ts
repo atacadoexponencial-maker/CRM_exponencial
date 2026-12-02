@@ -988,6 +988,9 @@ export async function carregarMaisConversas(antesDe: string): Promise<Conversa[]
   })
 }
 
+/** Quantas mensagens a conversa carrega ao abrir: as mais recentes. */
+const MENSAGENS_POR_CONVERSA = 1000
+
 export async function buscarMensagens(conversaId: string): Promise<Mensagem[]> {
   const supabase = await createClient()
 
@@ -995,12 +998,19 @@ export async function buscarMensagens(conversaId: string): Promise<Mensagem[]> {
     .from("messages")
     .select("id, workspace_id, conversation_id, direction, type, content, status, status_error, reply_to_id, reply_preview_text, created_at, sent_from_phone, media_mime_type, media_filename, media_thumbnail_url, edited_at, deleted_at")
     .eq("conversation_id", conversaId)
-    .order("created_at", { ascending: true })
+    // Check-up 02/12: as mais novas primeiro, até o teto. O banco devolve no máximo
+    // 1.000 linhas por leitura; lendo das mais antigas, conversa longa abria sem as
+    // mensagens mais recentes. Agora o que fica de fora é o começo da conversa.
+    .order("created_at", { ascending: false })
+    .limit(MENSAGENS_POR_CONVERSA)
 
   if (error) throw new Error(error.message)
 
+  // A tela mostra da mais antiga para a mais nova
+  const emOrdem = [...(data ?? [])].reverse()
+
   // B49-01: as mídias vão com link assinado de 1 hora, só da própria empresa
-  const linhas = data && data.length > 0 ? await comLinksDosAnexos(createServiceClient(), data[0].workspace_id, data) : []
+  const linhas = emOrdem.length > 0 ? await comLinksDosAnexos(createServiceClient(), emOrdem[0].workspace_id, emOrdem) : []
 
   const fuso = await fusoDaEmpresa()
   return linhas.map((row) => {

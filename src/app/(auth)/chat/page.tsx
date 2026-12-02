@@ -1,7 +1,7 @@
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { COOKIE_CAIXA_RECOLHIDA } from "@/lib/preferencias-layout"
-import { sessaoAtual } from "@/lib/sessao"
+import { LOGIN_SEM_PERFIL, sessaoAtual } from "@/lib/sessao"
 import { alcanceDaSessao } from "@/lib/alcance"
 import { ChatLayout } from "./components/chat-layout"
 import { listarConversas, TAMANHO_PAGINA_CONVERSAS } from "./conversas"
@@ -48,7 +48,8 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
   // `searchParams` do Next não é uma Promise comum: aguardado à parte, como antes.
   const { conversa: conversaInicialId } = await searchParams
   const [{ supabase, user, perfil }, cookieStore] = await Promise.all([sessaoAtual(), cookies()])
-  if (!user || !perfil) redirect("/login")
+  if (!user) redirect("/login")
+  if (!perfil) redirect(LOGIN_SEM_PERFIL)
 
   // B63: o que a pessoa vê vem da escolha da empresa para o cargo dela
   const alcance = await alcanceDaSessao(supabase)
