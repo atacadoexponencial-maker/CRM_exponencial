@@ -98,6 +98,7 @@ Nenhuma.
 - **Criar:** `src/app/(auth)/ajuda/central-client.tsx` — campo de busca e lista de temas e artigos
 - **Criar:** `src/app/(auth)/ajuda/[artigo]/page.tsx` — página do artigo
 - **Criar:** `src/app/(auth)/ajuda/[artigo]/not-found.tsx` — "Artigo não encontrado"
+- **Criar:** `src/app/(auth)/ajuda/loading.tsx` e `src/app/(auth)/ajuda/[artigo]/loading.tsx` — esqueleto de carregamento, exigido de toda tela logada (`toda-tela-tem-esqueleto.test.ts`; faltou no primeiro push e o CI acusou)
 - **Criar:** `src/test/central-de-ajuda.test.tsx` — testes de tela e de conteúdo
 - **Criar:** `src/test/central-de-ajuda-login.test.ts` — o porteiro leva ao login
 - **Modificar:** `src/components/shared/sidebar-nav.tsx` — item "Central de ajuda" no pé do menu
