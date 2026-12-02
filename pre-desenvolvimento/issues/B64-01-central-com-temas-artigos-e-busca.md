@@ -106,14 +106,14 @@ Reuso: `ItemLink` e `ehAtivo` do próprio `sidebar-nav.tsx`; `CLASSE_DA_PAGINA` 
 
 ## Checklist
 
-- [ ] Conteúdo: quatro temas e onze artigos em `conteudo.ts`
-- [ ] Busca e consultas em `central.ts`
-- [ ] Página inicial com busca
-- [ ] Página do artigo e "Artigo não encontrado"
-- [ ] Item "Central de ajuda" no pé do menu (aberto, recolhido e celular)
-- [ ] Testes da tabela Prova escritos e passando
-- [ ] Testes que renderizam o menu rodados (`menu-lateral`, `permissoes-tela`, `relatorios-tela`, `campos-personalizados-tela`, `fim-das-sequencias`)
-- [ ] `npx tsc --noEmit` e `npm run lint` limpos
+- [x] Conteúdo: quatro temas e onze artigos em `conteudo.ts`
+- [x] Busca e consultas em `central.ts`
+- [x] Página inicial com busca
+- [x] Página do artigo e "Artigo não encontrado"
+- [x] Item "Central de ajuda" no pé do menu (aberto, recolhido e celular)
+- [x] Testes da tabela Prova escritos e passando
+- [x] Testes que renderizam o menu rodados (`menu-lateral`, `permissoes-tela`, `relatorios-tela`, `campos-personalizados-tela`, `fim-das-sequencias`)
+- [x] `npx tsc --noEmit` e `npm run lint` limpos
 
 ## Testes manuais
 

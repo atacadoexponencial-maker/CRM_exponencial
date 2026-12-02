@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   BarChart3,
   CalendarCheck,
+  CircleHelp,
   Contact,
   Kanban,
   LayoutDashboard,
@@ -121,6 +122,9 @@ function montarSecoes(atrasados: number, pedidosNovos: number): SecaoNav[] {
     },
   ]
 }
+
+// B64-01: a central de ajuda fica no pé do menu, acima do usuário, para todos os papéis.
+const ITEM_AJUDA: ItemNav = { href: "/ajuda", label: "Central de ajuda", icone: CircleHelp }
 
 function ItemLink({
   item,
@@ -245,12 +249,13 @@ function ConteudoNav({
         })}
       </nav>
 
-      {/* B36-03: o usuário no pé do menu, com perfil, tema e sair. */}
-      {menuDoUsuario && (
-        <div className={cn("shrink-0 border-t border-sidebar-border", recolhido ? "flex justify-center py-3" : "px-3 py-3")}>
-          {menuDoUsuario}
+      {/* B36-03: o usuário no pé do menu, com perfil, tema e sair. B64-01: acima dele, a central de ajuda. */}
+      <div className={cn("flex shrink-0 flex-col gap-2 border-t border-sidebar-border", recolhido ? "items-center px-3 py-3" : "px-3 py-3")}>
+        <div className={cn(recolhido && "w-full")}>
+          <ItemLink item={ITEM_AJUDA} ativo={casa(ITEM_AJUDA.href)} recolhido={recolhido} onNavegar={onNavegar} />
         </div>
-      )}
+        {menuDoUsuario}
+      </div>
     </div>
   )
 }
