@@ -547,6 +547,85 @@ export async function atualizarDadosContato(
   return {}
 }
 
+/**
+ * Troca o número de WhatsApp do contato (02/12/2026, pedido do Luan depois do
+ * relato da D'Rô). Só admin e gerente. O número é a chave do contato: o envio vai
+ * para ele e a mensagem recebida é casada por ele. Trocado, as próximas mensagens
+ * vão para o número novo, e o que chegar do antigo cria outro contato. O histórico
+ * fica neste contato. Número de outro contato da empresa (lixeira inclusa) é recusado.
+ */
+export async function alterarTelefoneContato(
+  id: string,
+  telefoneDigitado: string
+): Promise<{ erro?: string; telefone?: string }> {
+  const supabase = await createClient()
+
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { erro: "Não autenticado" }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role, workspace_id")
+    .eq("id", user.id)
+    .single()
+
+  if (!profile) return { erro: "Perfil não encontrado" }
+  if (profile.role !== "admin" && profile.role !== "gerente") {
+    return { erro: "Só o gerente pode trocar o número do contato." }
+  }
+
+  const telefone = normalizarWhatsapp(telefoneDigitado)
+  if (!telefone) return { erro: TELEFONE_INVALIDO }
+
+  const { data: antes } = await supabase
+    .from("contacts")
+    .select("workspace_id, phone_number")
+    .eq("id", id)
+    .maybeSingle()
+
+  if (!antes || antes.workspace_id !== profile.workspace_id) return { erro: "Contato não encontrado" }
+  if (antes.phone_number === telefone) return { telefone }
+
+  // Pela chave de serviço: o contato com o mesmo número pode estar na lixeira.
+  const { data: outro } = await createServiceClient()
+    .from("contacts")
+    .select("id, excluido_em")
+    .eq("workspace_id", profile.workspace_id)
+    .eq("phone_number", telefone)
+    .neq("id", id)
+    .maybeSingle()
+
+  if (outro) {
+    return {
+      erro: outro.excluido_em
+        ? "Esse número é de um contato que está na lixeira."
+        : "Esse número já é de outro contato desta empresa.",
+    }
+  }
+
+  const { data: gravado, error } = await supabase
+    .from("contacts")
+    .update({ phone_number: telefone })
+    .eq("id", id)
+    .eq("workspace_id", profile.workspace_id)
+    .select("id")
+
+  if (error) {
+    if (error.code === "23505") return { erro: "Esse número já é de outro contato desta empresa." }
+    return { erro: "Erro ao salvar. Tente novamente." }
+  }
+  if (!gravado?.length) return { erro: "Contato não encontrado" }
+
+  await registrarEdicao(supabase, {
+    workspaceId: profile.workspace_id,
+    contactId: id,
+    autorId: user.id,
+    campos: ["WhatsApp"],
+  })
+
+  return { telefone }
+}
+
 type OpcoesListagemContatos = {
   /** Quantos trazer. Sem limite quando ausente (compatível com o uso antigo). */
   limite?: number
