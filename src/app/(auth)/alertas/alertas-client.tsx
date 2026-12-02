@@ -77,7 +77,7 @@ export function AlertasClient({
   const [configSalva, setConfigSalva] = useState<ConfigAlertas>(configInicial)
   const [salvandoConfig, setSalvandoConfig] = useState(false)
   const [erroConfig, setErroConfig] = useState<string | null>(null)
-
+  const podeVerSaude = papel === "admin" || papel === "gerente"
 
   const filtrados = filtroTipo ? alertas.filter((a) => a.tipo === filtroTipo) : alertas
   const [gruposAbertos, setGruposAbertos] = useState<TipoAlerta[]>([])
@@ -172,7 +172,8 @@ export function AlertasClient({
                     : ""}
                 </p>
               </div>
-              {alerta.connectionId && (
+              {/* A tela de saúde só abre para Admin e Gerente: o Atendente não vê o atalho. */}
+              {alerta.connectionId && podeVerSaude && (
                 <Link
                   href={`/configuracoes/whatsapp/${alerta.connectionId}/saude`}
                   className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"

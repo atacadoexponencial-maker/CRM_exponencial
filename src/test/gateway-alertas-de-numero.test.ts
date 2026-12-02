@@ -294,6 +294,48 @@ describe("resolver e listar", () => {
     ])
   })
 
+  it("check-up 02/12: alerta de número removido não aparece e o motivo do gateway vem em português", async () => {
+    const linha = (id: string, motivo: string | null, status: string) => ({
+      id,
+      tipo: "numero_desconectado",
+      motivo,
+      queued_count: null,
+      created_at: "2026-12-02T11:08:00.000Z",
+      connection_id: id,
+      conexao: { phone_number: "5511977776666", display_name: null, status },
+    })
+    const supabase = {
+      from() {
+        return {
+          select() {
+            return {
+              eq: () => ({
+                is: () => ({
+                  order: async () => ({
+                    data: [
+                      linha("removido", "connection_lost", "removed"),
+                      linha("caido", "connection_lost", "disconnected"),
+                      linha("encerrado", "session_closed_on_device", "disconnected"),
+                      linha("novo", "codigo_que_o_crm_nao_conhece", "disconnected"),
+                    ],
+                  }),
+                }),
+              }),
+            }
+          },
+        }
+      },
+    } as unknown as BancoDeAlertas
+
+    const alertas = await listarAlertasDeNumero(supabase, WORKSPACE)
+
+    expect(alertas.map((a) => [a.id, a.motivo])).toEqual([
+      ["caido", "A conexão com o aparelho caiu."],
+      ["encerrado", "A sessão foi encerrada no aparelho."],
+      ["novo", "codigo_que_o_crm_nao_conhece"],
+    ])
+  })
+
   it("workspace sem alerta devolve lista vazia", async () => {
     const supabase = {
       from() {
