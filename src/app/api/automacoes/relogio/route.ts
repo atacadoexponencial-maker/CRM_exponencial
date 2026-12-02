@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server"
+import { after, NextRequest, NextResponse } from "next/server"
 import { seguirEsperasVencidas } from "@/lib/automacoes/esperas"
+import { processarCampanhasPendentes } from "@/lib/campanhas"
 import { assinaturaHmacValida } from "@/lib/webhooks/assinatura"
 
 // B28-02: relógio das automações. Segue as esperas de tempo vencidas do bloco
@@ -10,6 +11,11 @@ import { assinaturaHmacValida } from "@/lib/webhooks/assinatura"
 // (PER-B28-09): HMAC-SHA256 do corpo em `x-gateway-signature-256`. Sem o segredo
 // configurado, recusa: a rota roda ações de verdade, então nunca fica aberta.
 // Duas chamadas juntas não seguem a mesma espera (`reivindicar_esperas_vencidas`).
+//
+// O mesmo relógio põe para sair a campanha agendada que venceu e continua a que está
+// em andamento (antes, só o cron diário ou alguém abrindo a lista fazia isso). Roda
+// depois da resposta, para o gateway não esperar pelo envio; a reserva de cada
+// destinatário (B44-05) impede que duas chamadas mandem a mesma mensagem.
 
 const HEADER_ASSINATURA = "x-gateway-signature-256"
 
@@ -21,6 +27,8 @@ export async function POST(request: NextRequest) {
   if (!segredo || !assinaturaHmacValida({ corpoBruto, assinatura: request.headers.get(HEADER_ASSINATURA), segredo })) {
     return NextResponse.json({ error: "não autorizado" }, { status: 401 })
   }
+
+  after(() => processarCampanhasPendentes({ esperarLoteSair: true }).catch(() => {}))
 
   try {
     const seguidas = await seguirEsperasVencidas()

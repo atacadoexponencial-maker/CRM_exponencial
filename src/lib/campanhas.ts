@@ -438,7 +438,27 @@ async function processarCampanha(supabase: ServiceClient, campanha: CampaignRow)
   return enviados
 }
 
-export async function processarCampanhasPendentes(): Promise<number> {
+/**
+ * O lote anterior desta campanha ainda está na fila do número? Enquanto estiver, o
+ * relógio não entrega outro: o que o gateway aceita não volta (B8-03), e "interromper"
+ * só interrompe o que ainda não foi entregue a ele.
+ */
+async function temLoteNaFila(supabase: ServiceClient, campanha: CampaignRow): Promise<boolean> {
+  const { data } = await supabase
+    .from("campaign_recipients")
+    .select("id")
+    .eq("campaign_id", campanha.id)
+    .eq("workspace_id", campanha.workspace_id)
+    .eq("status", "na_fila")
+    .limit(1)
+  return (data ?? []).length > 0
+}
+
+/**
+ * `esperarLoteSair`: usado pelo relógio, que chama a cada poucos segundos. A campanha
+ * que ainda tem mensagem na fila do número fica para a próxima chamada.
+ */
+export async function processarCampanhasPendentes(opcoes: { esperarLoteSair?: boolean } = {}): Promise<number> {
   const supabase = createServiceClient()
   const agora = new Date().toISOString()
 
@@ -483,7 +503,13 @@ export async function processarCampanhasPendentes(): Promise<number> {
       .in("id", adulteradas)
       .eq("status", "enviando")
   }
-  const daVez = fila.filter((c) => campanhaPodeEnviar(c.conteudo) && !anexoDeFora(c)).slice(0, CAMPANHAS_POR_RODADA)
+  const podemSair = fila.filter((c) => campanhaPodeEnviar(c.conteudo) && !anexoDeFora(c))
+  const daVez: CampaignRow[] = []
+  for (const campanha of podemSair) {
+    if (daVez.length >= CAMPANHAS_POR_RODADA) break
+    if (opcoes.esperarLoteSair && (await temLoteNaFila(supabase, campanha))) continue
+    daVez.push(campanha)
+  }
 
   let total = 0
   for (const campanha of daVez) {

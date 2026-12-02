@@ -6,10 +6,17 @@ import { createHmac } from "node:crypto"
 import { NextRequest } from "next/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+// `after` roda depois da resposta; fora de uma requisição de verdade, roda na hora.
+vi.mock("next/server", async (original) => ({
+  ...(await original<typeof import("next/server")>()),
+  after: (tarefa: () => unknown) => void tarefa(),
+}))
+vi.mock("@/lib/campanhas", () => ({ processarCampanhasPendentes: vi.fn().mockResolvedValue(0) }))
 vi.mock("@/lib/automacoes/esperas", () => ({ seguirEsperasVencidas: vi.fn().mockResolvedValue(2) }))
 
 import { POST } from "@/app/api/automacoes/relogio/route"
 import { seguirEsperasVencidas } from "@/lib/automacoes/esperas"
+import { processarCampanhasPendentes } from "@/lib/campanhas"
 
 const SEGREDO = "segredo-do-gateway"
 const corpo = JSON.stringify({ em: "2026-10-25T12:00:00Z" })
@@ -42,6 +49,7 @@ describe("B28-02 — relógio das automações", () => {
     expect((await chamar(assinar(corpo, SEGREDO))).status).toBe(401)
 
     expect(seguirEsperasVencidas).not.toHaveBeenCalled()
+    expect(processarCampanhasPendentes).not.toHaveBeenCalled()
   })
 
   it("com a assinatura certa, segue as esperas vencidas", async () => {
@@ -49,5 +57,17 @@ describe("B28-02 — relógio das automações", () => {
     expect(resposta.status).toBe(200)
     expect(await resposta.json()).toEqual({ status: "ok", seguidas: 2 })
     expect(seguirEsperasVencidas).toHaveBeenCalledTimes(1)
+  })
+
+  it("com a assinatura certa, põe para sair as campanhas agendadas que venceram, esperando o lote anterior sair", async () => {
+    await chamar(assinar(corpo, SEGREDO))
+    expect(processarCampanhasPendentes).toHaveBeenCalledTimes(1)
+    expect(processarCampanhasPendentes).toHaveBeenCalledWith({ esperarLoteSair: true })
+  })
+
+  it("falha nas campanhas não derruba o relógio das esperas", async () => {
+    vi.mocked(processarCampanhasPendentes).mockRejectedValueOnce(new Error("falhou"))
+    const resposta = await chamar(assinar(corpo, SEGREDO))
+    expect(resposta.status).toBe(200)
   })
 })
