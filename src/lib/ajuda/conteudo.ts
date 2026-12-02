@@ -1,15 +1,27 @@
-// B64-01: o conteúdo da central de ajuda. É texto fixo do CRM, escrito aqui mesmo:
+// B64-01 e B64-02: o conteúdo da central de ajuda. É texto fixo do CRM, escrito aqui mesmo:
 // para mudar um artigo, mude este arquivo. Este arquivo não importa nada, de propósito,
 // para poder ser lido por qualquer tela ou teste.
 //
 // Como escrever: frases curtas, um passo por ação, o nome do botão entre aspas como
 // aparece na tela.
 
+/** B64-02: o print de um passo. O arquivo de imagem fica em `public/ajuda/prints/`. */
+export interface PrintDeAjuda {
+  /** Nome do arquivo de imagem, único na central. Ex.: "responder-conversa-1.png". */
+  arquivo: string
+  /** O que o print deve mostrar. Aparece no espaço reservado e descreve a imagem para leitor de tela. */
+  descricao: string
+  /** Texto curto mostrado embaixo do print. */
+  legenda: string
+}
+
 export interface PassoDeAjuda {
   /** O que a pessoa faz neste passo. */
   texto: string
   /** Dica curta, mostrada em destaque logo abaixo do passo. */
   dica?: string
+  /** Print mostrado logo abaixo do passo. Enquanto o arquivo não existe, aparece o espaço reservado. */
+  print?: PrintDeAjuda
 }
 
 export interface ArtigoDeAjuda {
@@ -68,6 +80,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
         texto:
           "Olhe o menu do lado esquerdo. No celular, toque no botão de menu, no alto da tela, para ele abrir.",
         dica: "No computador, o botão no alto do menu recolhe e expande o menu. Recolhido, ele mostra só os ícones.",
+        print: {
+          arquivo: "conhecendo-o-menu-1.png",
+          descricao: "A tela do CRM no computador, com o menu aberto do lado esquerdo e todos os itens à vista.",
+          legenda: "O menu fica do lado esquerdo da tela.",
+        },
       },
       {
         texto:
@@ -95,6 +112,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
         texto:
           "No pé do menu ficam a “Central de ajuda” e o seu nome. Clique no seu nome para abrir o seu perfil, trocar o tema ou sair.",
         dica: "O menu muda conforme o seu cargo. Se um item não aparece para você, é porque ele é só do Admin ou do Gerente da sua empresa.",
+        print: {
+          arquivo: "conhecendo-o-menu-2.png",
+          descricao: "O pé do menu, com o item “Central de ajuda” e o nome do usuário logo abaixo.",
+          legenda: "No pé do menu: a central de ajuda e o seu nome.",
+        },
       },
     ],
   },
@@ -111,6 +133,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       },
       {
         texto: "Para mudar a aparência, escolha “Claro” ou “Escuro” em “Tema”. A tela muda na hora.",
+        print: {
+          arquivo: "seu-perfil-1.png",
+          descricao: "O menu do usuário aberto, mostrando “Tema” com as opções “Claro” e “Escuro”, “Meu perfil” e “Sair”.",
+          legenda: "O menu que abre ao clicar no seu nome.",
+        },
       },
       {
         texto: "Para ver os seus dados, clique em “Meu perfil”.",
@@ -118,6 +145,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       {
         texto: "Em “Dados do perfil”, corrija o seu nome e clique em “Salvar”.",
         dica: "É esse nome que os seus colegas veem nas conversas e nos cartões atribuídos a você.",
+        print: {
+          arquivo: "seu-perfil-2.png",
+          descricao: "A página “Meu perfil”, com “Dados do perfil” (nome e e-mail) e “Segurança” (troca de senha).",
+          legenda: "A página do seu perfil.",
+        },
       },
       {
         texto:
@@ -145,10 +177,20 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
         texto:
           "Clique na conversa que você quer atender. As mensagens abrem do lado direito. Para achar uma conversa, use o campo “Buscar conversa...”.",
         dica: "No campo “Mostrar”, você escolhe ver só as suas conversas, as do seu time ou todas, e também filtra por status.",
+        print: {
+          arquivo: "responder-conversa-1.png",
+          descricao: "A tela do Chat, com a caixa de entrada à esquerda e uma conversa aberta à direita.",
+          legenda: "A caixa de entrada à esquerda e a conversa à direita.",
+        },
       },
       {
         texto:
           "Escreva a resposta no campo “Digite uma mensagem...” e aperte Enter para enviar. Para pular uma linha sem enviar, use Shift + Enter.",
+        print: {
+          arquivo: "responder-conversa-2.png",
+          descricao: "A parte de baixo da conversa, com uma resposta digitada no campo “Digite uma mensagem...”.",
+          legenda: "O campo onde você escreve a resposta.",
+        },
       },
       {
         texto:
@@ -161,6 +203,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       {
         texto: "Quando terminar o atendimento, clique nos três pontinhos e escolha “Resolver”.",
         dica: "Se o cliente voltar a falar, a conversa pode ser reaberta pelo mesmo menu, em “Reabrir”.",
+        print: {
+          arquivo: "responder-conversa-3.png",
+          descricao: "O menu dos três pontinhos aberto em uma conversa em atendimento, mostrando “Etiquetas”, “Transferir” e “Resolver”.",
+          legenda: "O menu dos três pontinhos, no alto da conversa.",
+        },
       },
       {
         texto:
@@ -185,6 +232,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       {
         texto:
           "Escolha o tipo: “Imagem” para foto, “Documento” para PDF, planilha e outros arquivos, ou “Vídeo”.",
+        print: {
+          arquivo: "enviar-foto-audio-arquivo-1.png",
+          descricao: "O menu de anexar aberto, com as opções “Imagem”, “Documento” e “Vídeo”.",
+          legenda: "As opções do botão de anexar.",
+        },
       },
       {
         texto: "Selecione o arquivo no seu computador ou celular. Ele é enviado assim que você escolhe.",
@@ -193,6 +245,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       {
         texto:
           "Para mandar um áudio, clique no microfone (“Gravar áudio”) e fale. Na primeira vez, o navegador pede permissão para usar o microfone: aceite.",
+        print: {
+          arquivo: "enviar-foto-audio-arquivo-2.png",
+          descricao: "O campo de mensagem durante a gravação de um áudio, com os botões “Cancelar gravação” e “Enviar áudio”.",
+          legenda: "A gravação de um áudio em andamento.",
+        },
       },
       {
         texto:
@@ -217,6 +274,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       {
         texto:
           "Procure a mensagem na lista. Se a lista for grande, digite uma palavra em “Buscar mensagem rápida...”.",
+        print: {
+          arquivo: "mensagens-rapidas-1.png",
+          descricao: "A lista de mensagens rápidas aberta sobre o campo de mensagem, com o campo “Buscar mensagem rápida...”.",
+          legenda: "A lista de mensagens rápidas.",
+        },
       },
       {
         texto: "Clique na mensagem. O texto aparece no campo de mensagem, e você ainda pode mudar o que quiser.",
@@ -240,6 +302,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       },
       {
         texto: "Clique nos três pontinhos, no alto à direita, e passe o mouse em “Etiquetas”.",
+        print: {
+          arquivo: "etiquetas-1.png",
+          descricao: "O menu dos três pontinhos aberto, com a lista de “Etiquetas” e uma etiqueta marcada.",
+          legenda: "As etiquetas da conversa, no menu dos três pontinhos.",
+        },
       },
       {
         texto:
@@ -252,6 +319,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
         texto:
           "Para ver só as conversas de uma etiqueta, clique em “Etiquetas”, na caixa de entrada, e escolha a etiqueta.",
         dica: "Etiqueta e tag são coisas diferentes. A etiqueta marca a conversa. A tag fica no contato e vale para sempre.",
+        print: {
+          arquivo: "etiquetas-2.png",
+          descricao: "A caixa de entrada com o filtro “Etiquetas” aberto e uma etiqueta escolhida.",
+          legenda: "A caixa de entrada filtrada por uma etiqueta.",
+        },
       },
       {
         texto:
@@ -275,6 +347,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       {
         texto:
           "No alto ficam os funis. “Entrada” é para quem ainda não comprou. “Recompra” é para quem já é cliente. Clique no nome para trocar de funil.",
+        print: {
+          arquivo: "funil-e-etapas-1.png",
+          descricao: "O Pipeline no funil de Entrada, com as colunas das etapas e alguns cartões.",
+          legenda: "O funil de Entrada: cada coluna é uma etapa.",
+        },
       },
       {
         texto:
@@ -288,6 +365,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       {
         texto:
           "Clique em um cartão para abrir o painel dele. Lá você vê a etapa, há quanto tempo ele está nela, o histórico e as notas.",
+        print: {
+          arquivo: "funil-e-etapas-2.png",
+          descricao: "O painel de um cartão aberto, mostrando a etapa, o tempo na etapa, o histórico e as notas.",
+          legenda: "O painel que abre ao clicar em um cartão.",
+        },
       },
       {
         texto:
@@ -317,11 +399,21 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
         texto:
           "Enquanto você arrasta, aparecem atalhos na parte de baixo da tela para as etapas finais, como “Ganho” e “Perdido”. Solte o cartão em cima de um deles para mover direto, sem rolar a tela.",
         dica: "O atalho “Excluir lead” tira o cartão do funil. O CRM pede confirmação antes de excluir.",
+        print: {
+          arquivo: "mover-lead-de-etapa-1.png",
+          descricao: "Um cartão sendo arrastado no Pipeline, com os atalhos “Ganho”, “Perdido” e “Excluir lead” na parte de baixo da tela.",
+          legenda: "Os atalhos que aparecem enquanto você arrasta o cartão.",
+        },
       },
       {
         texto:
           "Outro jeito: clique no cartão para abrir o painel, clique em “Mover para etapa...” e escolha a etapa na lista.",
         dica: "No celular, mover pelo painel do cartão é mais fácil do que arrastar.",
+        print: {
+          arquivo: "mover-lead-de-etapa-2.png",
+          descricao: "O painel do cartão com a lista “Mover para etapa...” aberta.",
+          legenda: "Mover o lead pelo painel do cartão.",
+        },
       },
       {
         texto: "Confira no “Histórico”, dentro do painel do cartão, por quais etapas o lead já passou.",
@@ -341,12 +433,22 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       },
       {
         texto: "Clique em “Agendar tarefa”.",
+        print: {
+          arquivo: "agendar-lembrete-1.png",
+          descricao: "O painel do cartão com o botão “Agendar tarefa” em destaque.",
+          legenda: "O botão “Agendar tarefa”, no painel do cartão.",
+        },
       },
       {
         texto: "Escolha a “Data”. Se quiser, preencha também a “Hora”.",
       },
       {
         texto: "Em “Nota”, escreva o que você precisa fazer. Por exemplo: “Retomar negociação do pedido mínimo”.",
+        print: {
+          arquivo: "agendar-lembrete-2.png",
+          descricao: "A janela “Agendar tarefa” preenchida, com a data, a hora e a nota.",
+          legenda: "A janela de agendar tarefa.",
+        },
       },
       {
         texto: "Clique em “Agendar”. O painel confirma que a tarefa foi agendada.",
@@ -372,6 +474,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       },
       {
         texto: "Digite o nome ou o número do WhatsApp em “Buscar por nome ou número...”. A lista mostra só quem combina.",
+        print: {
+          arquivo: "encontrar-contato-1.png",
+          descricao: "A lista de Contatos com um nome digitado no campo “Buscar por nome ou número...”.",
+          legenda: "A busca na lista de contatos.",
+        },
       },
       {
         texto:
@@ -384,6 +491,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
         texto:
           "Clique na linha do contato para abrir a ficha. Lá ficam os dados, as tags, as observações, o cartão dele no Pipeline e o histórico de compras.",
         dica: "Dentro de uma conversa do Chat, clicar no nome do cliente abre um resumo da ficha, sem sair da conversa.",
+        print: {
+          arquivo: "encontrar-contato-2.png",
+          descricao: "A ficha de um contato, com os dados, as tags, as observações e o histórico de compras.",
+          legenda: "A ficha do contato.",
+        },
       },
     ],
   },
@@ -402,6 +514,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       {
         texto:
           "Preencha o “Nome” e o “WhatsApp”, com DDD. “Tipo”, “Cidade” e os outros campos são opcionais.",
+        print: {
+          arquivo: "cadastrar-e-editar-contato-1.png",
+          descricao: "A janela “Novo contato” preenchida com nome e WhatsApp.",
+          legenda: "A janela de cadastro de um contato novo.",
+        },
       },
       {
         texto: "Clique em “Salvar”. O contato entra na lista.",
@@ -414,6 +531,11 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
         texto:
           "Para marcar o contato com uma tag, digite a palavra em “Nova tag (sem espaços)” e clique em “Adicionar”.",
         dica: "Use tags para o que vale sempre para aquele cliente, como “atacado” ou “vip”. Depois dá para filtrar a lista por tag.",
+        print: {
+          arquivo: "cadastrar-e-editar-contato-2.png",
+          descricao: "A ficha do contato na parte das “Tags” e das “Observações”.",
+          legenda: "Tags e observações na ficha do contato.",
+        },
       },
       {
         texto:

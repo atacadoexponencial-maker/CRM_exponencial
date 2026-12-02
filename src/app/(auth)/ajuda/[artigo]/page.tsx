@@ -2,6 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ChevronRight, Lightbulb } from "lucide-react"
 import { CLASSE_DA_PAGINA } from "@/lib/pagina"
+import { PrintDoArtigo } from "../components/print-do-artigo"
 import { artigoPorSlug, artigosDoTema, temaPorId } from "@/lib/ajuda/central"
 
 type Props = { params: Promise<{ artigo: string }> }
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: Props) {
   return { title: artigoPorSlug(slug)?.titulo ?? "Artigo não encontrado" }
 }
 
-// B64-01: um artigo da central de ajuda, em passos numerados.
+// B64-01: um artigo da central de ajuda, em passos numerados. B64-02: o print de cada passo.
 export default async function ArtigoDeAjudaPage({ params }: Props) {
   const { artigo: slug } = await params
   const artigo = artigoPorSlug(slug)
@@ -55,6 +56,7 @@ export default async function ArtigoDeAjudaPage({ params }: Props) {
                     </span>
                   </p>
                 )}
+                {passo.print && <PrintDoArtigo print={passo.print} />}
               </div>
             </li>
           ))}

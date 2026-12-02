@@ -20,7 +20,7 @@ export function semAcentoNemMaiuscula(texto: string): string {
 }
 
 function textoDoArtigo(artigo: ArtigoDeAjuda): string {
-  return [artigo.titulo, artigo.resumo, artigo.abertura, ...artigo.passos.flatMap((p) => [p.texto, p.dica ?? ""])].join(" ")
+  return [artigo.titulo, artigo.resumo, artigo.abertura, ...artigo.passos.flatMap((p) => [p.texto, p.dica ?? "", p.print?.legenda ?? ""])].join(" ")
 }
 
 /**
@@ -31,4 +31,39 @@ export function buscarArtigos(termo: string, artigos: ArtigoDeAjuda[] = ARTIGOS_
   const procurado = semAcentoNemMaiuscula(termo)
   if (!procurado) return artigos
   return artigos.filter((a) => semAcentoNemMaiuscula(textoDoArtigo(a)).includes(procurado))
+}
+
+// ───────── B64-02: prints ─────────
+
+/** Pasta pública onde os prints entram: `public/ajuda/prints/`. */
+export const PASTA_DOS_PRINTS = "/ajuda/prints"
+
+export function enderecoDoPrint(arquivo: string): string {
+  return `${PASTA_DOS_PRINTS}/${arquivo}`
+}
+
+export interface PrintPrevisto {
+  /** Endereço do artigo (`/ajuda/<slug>`). */
+  slug: string
+  artigo: string
+  /** Número do passo, contado a partir de 1. */
+  passo: number
+  arquivo: string
+  descricao: string
+  legenda: string
+}
+
+/** Todos os prints que os artigos preveem, na ordem em que aparecem. */
+export function printsPrevistos(artigos: ArtigoDeAjuda[] = ARTIGOS_DE_AJUDA): PrintPrevisto[] {
+  return artigos.flatMap((artigo) =>
+    artigo.passos.flatMap((passo, i) =>
+      passo.print ? [{ slug: artigo.slug, artigo: artigo.titulo, passo: i + 1, ...passo.print }] : []
+    )
+  )
+}
+
+/** Os prints previstos que ainda não têm arquivo. `arquivosNaPasta` são os nomes que já estão em `public/ajuda/prints/`. */
+export function printsQueFaltam(arquivosNaPasta: string[], artigos: ArtigoDeAjuda[] = ARTIGOS_DE_AJUDA): PrintPrevisto[] {
+  const existentes = new Set(arquivosNaPasta)
+  return printsPrevistos(artigos).filter((p) => !existentes.has(p.arquivo))
 }

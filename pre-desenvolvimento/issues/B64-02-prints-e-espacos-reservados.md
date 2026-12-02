@@ -82,14 +82,14 @@ Reuso: o estilo de caixa tracejada da Agenda (`border-dashed`), as cores do tema
 
 ## Checklist
 
-- [ ] Prints previstos em cada artigo (`conteudo.ts`)
-- [ ] `PrintDoArtigo` com espaço reservado, carregando e imagem
-- [ ] Artigo desenha o print abaixo do passo
-- [ ] Prints previstos e prints que faltam em `central.ts`
-- [ ] Pasta `public/ajuda/prints/` e guia em `docs/`
-- [ ] Testes da tabela Prova escritos e passando
-- [ ] Testes da B64-01 rodados de novo (`central-de-ajuda.test.tsx`)
-- [ ] `npx tsc --noEmit` e `npm run lint` limpos
+- [x] Prints previstos em cada artigo (`conteudo.ts`)
+- [x] `PrintDoArtigo` com espaço reservado, carregando e imagem
+- [x] Artigo desenha o print abaixo do passo
+- [x] Prints previstos e prints que faltam em `central.ts`
+- [x] Pasta `public/ajuda/prints/` e guia em `docs/`
+- [x] Testes da tabela Prova escritos e passando
+- [x] Testes da B64-01 rodados de novo (`central-de-ajuda.test.tsx`)
+- [x] `npx tsc --noEmit` e `npm run lint` limpos
 
 ## Testes manuais
 
