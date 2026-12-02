@@ -1,7 +1,7 @@
 # Spec: Central de ajuda
 
 > série: B64
-> estado: rascunho
+> estado: aprovada em 02/12/2026
 
 ## Visão Geral
 
@@ -278,12 +278,12 @@ pessoa olha a central pela prévia da Vercel. O merge só acontece quando ela pe
 
 | ID | Suposição | Status | Resolução |
 |---|---|---|---|
-| SUP-B64-01 | A central fica dentro do CRM, só para quem está logado, e todos os cargos veem os mesmos artigos. | aberta | — |
-| SUP-B64-02 | A primeira versão tem os quatro temas e os onze artigos da tabela (Primeiros passos, Chat, Pipeline e Contatos). | aberta | — |
-| SUP-B64-03 | O link fica no pé do menu lateral, acima do nome do usuário, com ícone de interrogação e o texto "Central de ajuda". | aberta | — |
-| SUP-B64-04 | Os artigos são escritos junto com o código do CRM (alternativa C); para mudar um texto, pede-se a mudança, como em qualquer tela. | aberta | — |
-| SUP-B64-05 | Os textos dos artigos são escritos a partir das telas como estão hoje no código; o Seteads revisa a linguagem e os passos na prévia (CA-B64-13). | aberta | — |
-| SUP-B64-06 | A busca é simples: procura a palavra digitada no título, no resumo e no corpo dos artigos, sem ordenar por relevância. | aberta | — |
+| SUP-B64-01 | A central fica dentro do CRM, só para quem está logado, e todos os cargos veem os mesmos artigos. | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
+| SUP-B64-02 | A primeira versão tem os quatro temas e os onze artigos da tabela (Primeiros passos, Chat, Pipeline e Contatos). | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
+| SUP-B64-03 | O link fica no pé do menu lateral, acima do nome do usuário, com ícone de interrogação e o texto "Central de ajuda". | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
+| SUP-B64-04 | Os artigos são escritos junto com o código do CRM (alternativa C); para mudar um texto, pede-se a mudança, como em qualquer tela. | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
+| SUP-B64-05 | Os textos dos artigos são escritos a partir das telas como estão hoje no código; o Seteads revisa a linguagem e os passos na prévia (CA-B64-13). | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
+| SUP-B64-06 | A busca é simples: procura a palavra digitada no título, no resumo e no corpo dos artigos, sem ordenar por relevância. | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
 
 ## Perguntas em aberto
 
