@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
   },
 }))
 
-import ArtigoDeAjudaPage from "@/app/(auth)/ajuda/[artigo]/page"
+import ArtigoDeAjudaPage from "@/app/ajuda/[artigo]/page"
 import { ARTIGOS_DE_AJUDA } from "@/lib/ajuda/conteudo"
 import { printsPrevistos, printsQueFaltam } from "@/lib/ajuda/central"
 

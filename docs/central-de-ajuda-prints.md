@@ -22,8 +22,9 @@ Para **trocar** um print, substitua o arquivo por outro com o mesmo nome.
 - **Tamanho:** 1600 × 1000 pixels (proporção 16:10) é o ideal. Outra proporção também
   funciona; a imagem aparece inteira, na largura do texto.
 - **Peso:** até uns 300 KB por imagem, para a página abrir rápido.
-- **Dados:** use a empresa de teste ("[TESTE] Automações B11"). Nunca mostre nome,
-  telefone ou conversa de cliente de verdade.
+- **Dados:** a central é **pública**: qualquer pessoa na internet abre os artigos e
+  os prints, sem login. Use a empresa de teste ("[TESTE] Automações B11"). Nunca
+  mostre nome, telefone ou conversa de cliente de verdade.
 - **Tema:** claro, para todos os prints ficarem iguais.
 - **Recorte:** mostre só a parte da tela de que o passo fala. Quanto menos coisa em
   volta, mais fácil de entender.

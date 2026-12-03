@@ -17,7 +17,6 @@ Um usuário logado clica em "Central de ajuda" no menu, vê os temas, busca por 
 
 - **CA-B64-01** (automática) — O menu tem o link "Central de ajuda" para todos os cargos. Dado um usuário logado, com cargo Admin, Gerente ou Atendente, quando ele olha o menu do CRM, então vê o item "Central de ajuda", e o link dele leva à página inicial da central.
 - **CA-B64-02** (automática) — Com o menu recolhido, o item continua lá, só com o ícone. Dado o menu lateral recolhido, quando o usuário olha o pé do menu, então vê o ícone da central de ajuda, que tem o nome "Central de ajuda" e leva à página inicial da central.
-- **CA-B64-03** (automática) — Dentro da central, o item do menu fica destacado. Dado um usuário na página inicial da central ou em um artigo, quando ele olha o menu, então o item "Central de ajuda" aparece marcado como a página atual.
 - **CA-B64-04** (automática) — A página inicial mostra todos os temas com os artigos. Dado um usuário logado na página inicial da central, quando a página carrega, então ele vê os quatro temas da tabela, cada um com a descrição e com o título e o resumo de cada artigo, e cada título é um link para o artigo.
 - **CA-B64-05** (automática) — A busca mostra só os artigos que têm a palavra. Dado a página inicial da central, quando o usuário digita "etiqueta" no campo de busca, então a lista mostra o artigo "Como usar etiquetas" e deixa de mostrar os artigos que não têm essa palavra no título, no resumo nem no corpo.
 - **CA-B64-06** (automática) — A busca não liga para acento nem para maiúscula. Dado a página inicial da central, quando o usuário digita "AUDIO", então a lista mostra o artigo "Como enviar foto, áudio e arquivo".
@@ -25,7 +24,6 @@ Um usuário logado clica em "Central de ajuda" no menu, vê os temas, busca por 
 - **CA-B64-08** (automática) — O artigo mostra título, abertura, passos e caminho de volta. Dado um usuário logado, quando ele abre o artigo "Como responder uma conversa", então vê o título, a frase de abertura, os passos numerados e o caminho "Central de ajuda › Atendimento no WhatsApp (Chat)", em que "Central de ajuda" leva à página inicial da central.
 - **CA-B64-09** (automática) — O artigo lista os outros artigos do mesmo tema. Dado o artigo "Como responder uma conversa" aberto, quando o usuário chega ao fim do texto, então vê os links dos outros três artigos do tema Chat, não vê link para o próprio artigo, e vê o link "Voltar para a central de ajuda".
 - **CA-B64-10** (automática) — Endereço de artigo que não existe mostra "não encontrado". Dado um usuário logado, quando ele abre o endereço de um artigo que não existe, então a página avisa que o artigo não foi encontrado, em vez de abrir um artigo vazio.
-- **CA-B64-11** (automática) — Sem login, a central leva ao login. Dado alguém que não está logado, quando abre o endereço da central ou de um artigo, então é levado à tela de login.
 - **CA-B64-12** (automática) — Todo artigo da primeira versão está completo. Dado os onze artigos da tabela de temas, quando cada um é conferido, então todos têm título, resumo, frase de abertura e ao menos três passos; nenhum endereço de artigo se repete; e todo artigo pertence a um tema que existe.
 - **CA-B64-13** (manual) — Os textos estão fáceis de ler e batem com as telas do CRM. Dado a prévia da Vercel com a central aberta, quando o Seteads lê os artigos, então aprova a linguagem e confirma que os passos descrevem as telas como elas são (ou aponta o que corrigir).
 
@@ -33,7 +31,7 @@ Um usuário logado clica em "Central de ajuda" no menu, vê os temas, busca por 
 
 | ID | Suposição | Status | Resolução |
 |---|---|---|---|
-| SUP-B64-01 | A central fica dentro do CRM, só para quem está logado, e todos os cargos veem os mesmos artigos. | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
+| SUP-B64-01 | A central fica dentro do CRM, só para quem está logado, e todos os cargos veem os mesmos artigos. | invalidada | A central é pública e fica fora do CRM, com layout próprio; todos veem os mesmos artigos. Seteads, 03/12/2026. |
 | SUP-B64-02 | A primeira versão tem os quatro temas e os onze artigos da tabela (Primeiros passos, Chat, Pipeline e Contatos). | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
 | SUP-B64-03 | O link fica no pé do menu lateral, acima do nome do usuário, com ícone de interrogação e o texto "Central de ajuda". | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
 | SUP-B64-04 | Os artigos são escritos junto com o código do CRM (alternativa C); para mudar um texto, pede-se a mudança, como em qualquer tela. | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
@@ -43,6 +41,13 @@ Um usuário logado clica em "Central de ajuda" no menu, vê os temas, busca por 
 ## Perguntas em aberto
 
 Nenhuma.
+
+## Mudança de 03/12/2026
+
+A central passou a ser pública e a ficar fora do CRM (B64-03). As pastas desta issue
+mudaram de `src/app/(auth)/ajuda` para `src/app/ajuda`, os critérios do item destacado
+no menu e do login obrigatório foram retirados da spec, e o teste do login
+(`central-de-ajuda-login.test.ts`) virou o teste da B64-03.
 
 ## Cenários
 
@@ -72,7 +77,6 @@ Nenhuma.
 |---|---|---|---|
 | CA-B64-01 | automática | `src/test/central-de-ajuda.test.tsx` | para Admin, Gerente e Atendente, o menu tem o link "Central de ajuda" que leva a `/ajuda` |
 | CA-B64-02 | automática | `src/test/central-de-ajuda.test.tsx` | com o menu recolhido, o link continua, com o nome "Central de ajuda" e o destino `/ajuda` |
-| CA-B64-03 | automática | `src/test/central-de-ajuda.test.tsx` | em `/ajuda` e em `/ajuda/responder-conversa`, o link está marcado como página atual |
 | CA-B64-04 | automática | `src/test/central-de-ajuda.test.tsx` | os quatro temas, com descrição, e o título e o resumo dos onze artigos, cada título com link para o artigo |
 | CA-B64-05 | automática | `src/test/central-de-ajuda.test.tsx` | "etiqueta" mostra "Como usar etiquetas" e esconde os artigos sem a palavra |
 | CA-B64-06 | automática | `src/test/central-de-ajuda.test.tsx` | "AUDIO" mostra "Como enviar foto, áudio e arquivo" |
@@ -80,7 +84,6 @@ Nenhuma.
 | CA-B64-08 | automática | `src/test/central-de-ajuda.test.tsx` | o artigo mostra título, abertura, passos numerados e o caminho com link para `/ajuda` |
 | CA-B64-09 | automática | `src/test/central-de-ajuda.test.tsx` | os outros três artigos do tema Chat, sem o próprio, e o link de volta |
 | CA-B64-10 | automática | `src/test/central-de-ajuda.test.tsx` | endereço desconhecido cai no "não encontrado", que avisa e tem o link para a central |
-| CA-B64-11 | automática | `src/test/central-de-ajuda-login.test.ts` | sem sessão, `/ajuda` e `/ajuda/responder-conversa` redirecionam para `/login` |
 | CA-B64-12 | automática | `src/test/central-de-ajuda.test.tsx` | onze artigos completos, endereços únicos, todos em tema que existe |
 | CA-B64-13 | manual | roteiro abaixo | o Seteads aprova a linguagem e confirma que os passos batem com as telas |
 
@@ -94,13 +97,11 @@ Nenhuma.
 
 - **Criar:** `src/lib/ajuda/conteudo.ts` — os tipos e o conteúdo fixo: quatro temas e onze artigos (título, resumo, abertura e passos)
 - **Criar:** `src/lib/ajuda/central.ts` — achar artigo pelo endereço, artigos de um tema e a busca sem acento nem maiúscula
-- **Criar:** `src/app/(auth)/ajuda/page.tsx` — página inicial da central
-- **Criar:** `src/app/(auth)/ajuda/central-client.tsx` — campo de busca e lista de temas e artigos
-- **Criar:** `src/app/(auth)/ajuda/[artigo]/page.tsx` — página do artigo
-- **Criar:** `src/app/(auth)/ajuda/[artigo]/not-found.tsx` — "Artigo não encontrado"
-- **Criar:** `src/app/(auth)/ajuda/loading.tsx` e `src/app/(auth)/ajuda/[artigo]/loading.tsx` — esqueleto de carregamento, exigido de toda tela logada (`toda-tela-tem-esqueleto.test.ts`; faltou no primeiro push e o CI acusou)
+- **Criar:** `src/app/ajuda/page.tsx` — página inicial da central
+- **Criar:** `src/app/ajuda/central-client.tsx` — campo de busca e lista de temas e artigos
+- **Criar:** `src/app/ajuda/[artigo]/page.tsx` — página do artigo
+- **Criar:** `src/app/ajuda/[artigo]/not-found.tsx` — "Artigo não encontrado"
 - **Criar:** `src/test/central-de-ajuda.test.tsx` — testes de tela e de conteúdo
-- **Criar:** `src/test/central-de-ajuda-login.test.ts` — o porteiro leva ao login
 - **Modificar:** `src/components/shared/sidebar-nav.tsx` — item "Central de ajuda" no pé do menu
 
 Reuso: `ItemLink` e `ehAtivo` do próprio `sidebar-nav.tsx`; `CLASSE_DA_PAGINA` (`src/lib/pagina.ts`); `Input` e `Button` de `src/components/ui`; o porteiro de `src/middleware.ts` como está. O item fica fora do `<nav aria-label="Menu principal">`, no pé, para não mudar os grupos que `menu-lateral.test.tsx` confere.

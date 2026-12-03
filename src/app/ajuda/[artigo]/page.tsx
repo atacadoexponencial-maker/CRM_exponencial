@@ -1,7 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ChevronRight, Lightbulb } from "lucide-react"
-import { CLASSE_DA_PAGINA } from "@/lib/pagina"
 import { PrintDoArtigo } from "../components/print-do-artigo"
 import { artigoPorSlug, artigosDoTema, temaPorId } from "@/lib/ajuda/central"
 
@@ -22,9 +21,9 @@ export default async function ArtigoDeAjudaPage({ params }: Props) {
   const outros = artigosDoTema(artigo.tema).filter((a) => a.slug !== artigo.slug)
 
   return (
-    <div className={CLASSE_DA_PAGINA}>
-      <article className="flex max-w-3xl flex-col gap-7">
-        <header className="flex flex-col gap-3">
+    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
+      <article className="flex flex-col gap-7">
+        <div className="flex flex-col gap-3">
           <nav aria-label="Você está em" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
             <Link href="/ajuda" className="underline-offset-4 hover:text-foreground hover:underline">
               Central de ajuda
@@ -34,7 +33,7 @@ export default async function ArtigoDeAjudaPage({ params }: Props) {
           </nav>
           <h1 className="text-[26px] font-semibold leading-tight tracking-tight">{artigo.titulo}</h1>
           <p className="text-base leading-relaxed text-muted-foreground">{artigo.abertura}</p>
-        </header>
+        </div>
 
         <ol aria-label="Passo a passo" className="flex flex-col gap-6">
           {artigo.passos.map((passo, i) => (
@@ -62,7 +61,7 @@ export default async function ArtigoDeAjudaPage({ params }: Props) {
           ))}
         </ol>
 
-        <footer className="flex flex-col gap-5 border-t border-border pt-6">
+        <div className="flex flex-col gap-5 border-t border-border pt-6">
           {outros.length > 0 && (
             <nav aria-labelledby="outros-artigos" className="flex flex-col gap-2">
               <h2 id="outros-artigos" className="text-[15px] font-semibold">
@@ -83,7 +82,7 @@ export default async function ArtigoDeAjudaPage({ params }: Props) {
             <ArrowLeft className="size-4" aria-hidden />
             Voltar para a central de ajuda
           </Link>
-        </footer>
+        </div>
       </article>
     </div>
   )

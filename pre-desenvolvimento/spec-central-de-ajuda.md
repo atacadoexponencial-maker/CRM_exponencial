@@ -11,6 +11,10 @@ mudança cria uma **central de ajuda** dentro do CRM, para o usuário final (Adm
 Gerente e Atendente), com textos simples de leitura e prints das telas. Não há vídeo
 nesta entrega.
 
+**Mudança de 03/12/2026:** a central é **pública e fica fora do CRM**, com layout
+próprio (seção "Central pública, fora do CRM"). O que este texto diz sobre "dentro do
+CRM" vale para o conteúdo e para o link do menu, não para onde a central mora.
+
 A pessoa chega à central por um link com ícone no menu do CRM. Lá dentro ela escolhe
 um tema, abre um artigo e lê o passo a passo, com um print ao lado de cada passo que
 precisa de imagem.
@@ -45,8 +49,8 @@ pessoa olha a central pela prévia da Vercel. O merge só acontece quando ela pe
 **Comportamentos:**
 - Abrir a central: clicar em "Central de ajuda" leva à página inicial da central.
 - Ver o item com o menu recolhido: aparece só o ícone, com o nome ao passar o mouse.
-- Saber onde está: enquanto a pessoa está na central, o item fica destacado como os
-  outros itens do menu.
+- Abrir sem perder o lugar: a central abre em outra aba, e a tela do CRM em que a
+  pessoa estava continua aberta (mudança de 03/12/2026).
 
 **Critérios de aceite:**
 
@@ -63,11 +67,6 @@ pessoa olha a central pela prévia da Vercel. O merge só acontece quando ela pe
 - **Então** vê o ícone da central de ajuda, que tem o nome "Central de ajuda" e leva à
   página inicial da central
 
-#### CA-B64-03 — Dentro da central, o item do menu fica destacado · prova: automática
-
-- **Dado** um usuário na página inicial da central ou em um artigo
-- **Quando** ele olha o menu
-- **Então** o item "Central de ajuda" aparece marcado como a página atual
 
 ### Página inicial da central
 
@@ -151,8 +150,8 @@ pessoa olha a central pela prévia da Vercel. O merge só acontece quando ela pe
   artigo.
 - Abrir um endereço de artigo que não existe: a página diz que o artigo não foi
   encontrado e oferece o link de volta para a central.
-- Entrar sem login: quem não está logado e abre a central ou um artigo é levado ao
-  login, como no resto do CRM.
+- Entrar sem login: a central e os artigos abrem para qualquer pessoa, sem login
+  (mudança de 03/12/2026; ver "Central pública, fora do CRM").
 
 **Critérios de aceite:**
 
@@ -178,11 +177,6 @@ pessoa olha a central pela prévia da Vercel. O merge só acontece quando ela pe
 - **Então** a página avisa que o artigo não foi encontrado, em vez de abrir um artigo
   vazio
 
-#### CA-B64-11 — Sem login, a central leva ao login · prova: automática
-
-- **Dado** alguém que não está logado
-- **Quando** abre o endereço da central ou de um artigo
-- **Então** é levado à tela de login
 
 #### CA-B64-12 — Todo artigo da primeira versão está completo · prova: automática
 
@@ -252,13 +246,72 @@ pessoa olha a central pela prévia da Vercel. O merge só acontece quando ela pe
 - **Então** ela traz exatamente os prints sem arquivo, cada um com o artigo, o nome do
   arquivo e a descrição
 
-#### CA-B64-18 — A central fica bem no computador, no celular e no tema escuro · prova: manual
+#### CA-B64-18 — O artigo e os espaços dos prints ficam bem no computador e no celular · prova: manual
 
 - **Dado** a prévia da Vercel
-- **Quando** o Seteads abre a página inicial e um artigo no computador e no celular,
-  nos temas claro e escuro
-- **Então** aprova o visual: mesmo estilo do resto do CRM, texto legível e espaços
-  reservados claros (ou aponta o que corrigir)
+- **Quando** o Seteads abre um artigo no computador e no celular
+- **Então** aprova o visual dos passos e dos prints: texto legível e espaços reservados
+  claros (ou aponta o que corrigir). A central é sempre clara (03/12/2026), então o
+  tema escuro saiu desta conferência
+
+### Central pública, fora do CRM
+
+**Descrição:** pedido do Seteads em 03/12/2026, depois de ver a primeira prévia: a
+central não fica dentro do CRM (com o menu do CRM em volta e atrás do login). Ela é
+uma página pública, com layout próprio de central de ajuda, como é o costume.
+
+**Componentes:**
+- Cabeçalho da central: a logo, o nome "Central de ajuda" (que leva à página inicial
+  da central) e o botão "Ir para o CRM".
+- Faixa de abertura na página inicial: o título e a busca em destaque, no centro.
+- Rodapé: o nome do produto e os links da política de privacidade e dos termos.
+
+**Comportamentos:**
+- Abrir sem login: qualquer pessoa com o endereço abre a central e os artigos.
+- Ir para o CRM: o botão "Ir para o CRM" leva ao CRM (quem não está logado cai no
+  login, como sempre).
+- Voltar ao início da central: clicar na logo ou em "Central de ajuda", no cabeçalho.
+- Abrir pelo CRM: o item "Central de ajuda" do menu do CRM abre a central em outra aba.
+- Tema: a central é sempre clara, como as outras páginas públicas, qualquer que seja
+  o tema que a pessoa usa no CRM.
+
+**Critérios de aceite:**
+
+#### CA-B64-19 — A central e os artigos abrem sem login · prova: automática
+
+- **Dado** alguém que não está logado
+- **Quando** abre o endereço da central, de um artigo ou de um print
+- **Então** a página abre, sem ser levado à tela de login
+
+#### CA-B64-20 — A central tem cabeçalho próprio, sem o menu do CRM · prova: automática
+
+- **Dado** a central aberta, na página inicial ou em um artigo
+- **Quando** a pessoa olha a página
+- **Então** vê o cabeçalho com a logo, "Central de ajuda" (link para a página inicial
+  da central) e o botão "Ir para o CRM" (link para o CRM), vê o rodapé com os links da
+  política de privacidade e dos termos, e não vê o menu do CRM
+
+#### CA-B64-21 — O item do menu do CRM abre a central em outra aba · prova: automática
+
+- **Dado** um usuário logado no CRM
+- **Quando** ele clica em "Central de ajuda", no menu
+- **Então** a central abre em outra aba, e a tela do CRM em que ele estava continua aberta
+
+#### CA-B64-22 — O layout da central pública está aprovado · prova: manual
+
+- **Dado** a prévia da Vercel, sem login
+- **Quando** o Seteads abre a página inicial e um artigo, no computador e no celular
+- **Então** aprova o layout da central pública (ou aponta o que corrigir)
+
+### Critérios retirados
+
+Com a central pública (03/12/2026), dois critérios deixaram de valer. Os códigos não
+são reaproveitados:
+
+- O critério "Dentro da central, o item do menu fica destacado" (código CA-B64-03)
+  saiu: a central não mostra mais o menu do CRM. No lugar, o item abre em outra aba.
+- O critério "Sem login, a central leva ao login" (código CA-B64-11) saiu: a central
+  agora abre sem login.
 
 ## Fora de escopo
 
@@ -271,14 +324,13 @@ pessoa olha a central pela prévia da Vercel. O merge só acontece quando ela pe
   Relatórios e Dashboard. Ficam para uma próxima leva.
 - Trocar o "?" que já existe ao lado dos termos, ou ligá-lo aos artigos.
 - Contato com suporte (chat, formulário, WhatsApp) e avaliação "este artigo ajudou?".
-- Central aberta para quem não tem conta.
 - Merge e publicação na produção: só quando o Seteads pedir.
 
 ## Suposições
 
 | ID | Suposição | Status | Resolução |
 |---|---|---|---|
-| SUP-B64-01 | A central fica dentro do CRM, só para quem está logado, e todos os cargos veem os mesmos artigos. | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
+| SUP-B64-01 | A central fica dentro do CRM, só para quem está logado, e todos os cargos veem os mesmos artigos. | invalidada | A central é pública e fica fora do CRM, com layout próprio; todos veem os mesmos artigos. Seteads, 03/12/2026. |
 | SUP-B64-02 | A primeira versão tem os quatro temas e os onze artigos da tabela (Primeiros passos, Chat, Pipeline e Contatos). | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
 | SUP-B64-03 | O link fica no pé do menu lateral, acima do nome do usuário, com ícone de interrogação e o texto "Central de ajuda". | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |
 | SUP-B64-04 | Os artigos são escritos junto com o código do CRM (alternativa C); para mudar um texto, pede-se a mudança, como em qualquer tela. | confirmada | Seteads, 02/12/2026 (aprovou o desenho no chat) |

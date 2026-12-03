@@ -13,6 +13,7 @@ const PREFIXOS_PUBLICOS = [
   '/termos-de-servico',
   '/exclusao-de-dados',
   '/loja', // vitrine do catálogo: a cliente da loja abre sem login (B16)
+  '/ajuda', // central de ajuda: pública, fora do CRM (B64-03)
 ]
 
 function rotaPublica(pathname: string): boolean {

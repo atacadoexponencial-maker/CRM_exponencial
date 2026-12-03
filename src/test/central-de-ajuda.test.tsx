@@ -1,4 +1,5 @@
 // B64-01 — Central de ajuda: link no menu, página inicial com busca e página do artigo.
+// (B64-03: a central é pública e fica em src/app/ajuda; os testes do layout público estão em central-de-ajuda-publica.test.tsx.)
 
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -16,9 +17,9 @@ vi.mock("@/app/(auth)/perfil/actions", () => ({ realizarLogout: vi.fn(), trocarT
 
 import { SidebarNav } from "@/components/shared/sidebar-nav"
 import { COOKIE_MENU_RECOLHIDO } from "@/lib/preferencias-layout"
-import CentralDeAjudaPage from "@/app/(auth)/ajuda/page"
-import ArtigoDeAjudaPage from "@/app/(auth)/ajuda/[artigo]/page"
-import ArtigoNaoEncontrado from "@/app/(auth)/ajuda/[artigo]/not-found"
+import CentralDeAjudaPage from "@/app/ajuda/page"
+import ArtigoDeAjudaPage from "@/app/ajuda/[artigo]/page"
+import ArtigoNaoEncontrado from "@/app/ajuda/[artigo]/not-found"
 import { ARTIGOS_DE_AJUDA, TEMAS_DE_AJUDA } from "@/lib/ajuda/conteudo"
 
 const TEMAS_DA_SPEC: Record<string, string[]> = {
@@ -85,18 +86,6 @@ describe("B64-01 — Entrada para a central (menu do CRM)", () => {
     expect(link).toHaveAttribute("title", "Central de ajuda")
     expect(link).not.toHaveTextContent("Central de ajuda")
     expect(link.querySelector("svg")).not.toBeNull()
-  })
-
-  it("CA-B64-03: should destacar o item do menu na página inicial da central e dentro de um artigo", () => {
-    for (const pathname of ["/ajuda", "/ajuda/responder-conversa"]) {
-      estado.pathname = pathname
-      const { container, unmount } = menu("gerente")
-      expect(menuFixo(container).getByRole("link", { name: "Central de ajuda" })).toHaveAttribute("aria-current", "page")
-      unmount()
-    }
-    estado.pathname = "/pipeline"
-    const { container } = menu("gerente")
-    expect(menuFixo(container).getByRole("link", { name: "Central de ajuda" })).not.toHaveAttribute("aria-current")
   })
 })
 

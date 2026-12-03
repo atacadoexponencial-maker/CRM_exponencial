@@ -19,7 +19,7 @@ Ao abrir qualquer artigo, a pessoa vê a caixa "Print a adicionar" em cada lugar
 - **CA-B64-15** (automática) — Print que existe aparece com legenda e descrição. Dado um artigo com um print cujo arquivo de imagem existe, quando o usuário abre o artigo, então vê a imagem com a legenda, a imagem tem texto de descrição, o clique nela abre a imagem em outra aba, e o espaço reservado não aparece.
 - **CA-B64-16** (automática) — Cada print tem nome de arquivo único e descrição. Dado todos os prints previstos nos onze artigos, quando são conferidos, então nenhum nome de arquivo se repete, todo print tem descrição e legenda, e todo artigo tem ao menos um print previsto.
 - **CA-B64-17** (automática) — A lista de prints que faltam bate com os artigos. Dado os prints previstos nos artigos e os arquivos de imagem que já existem, quando a lista de prints que faltam é gerada, então ela traz exatamente os prints sem arquivo, cada um com o artigo, o nome do arquivo e a descrição.
-- **CA-B64-18** (manual) — A central fica bem no computador, no celular e no tema escuro. Dado a prévia da Vercel, quando o Seteads abre a página inicial e um artigo no computador e no celular, nos temas claro e escuro, então aprova o visual: mesmo estilo do resto do CRM, texto legível e espaços reservados claros (ou aponta o que corrigir).
+- **CA-B64-18** (manual) — O artigo e os espaços dos prints ficam bem no computador e no celular. Dado a prévia da Vercel, quando o Seteads abre um artigo no computador e no celular, então aprova o visual dos passos e dos prints: texto legível e espaços reservados claros (ou aponta o que corrigir). A central é sempre clara (03/12/2026), então o tema escuro saiu desta conferência.
 
 ## Suposições
 
@@ -60,23 +60,22 @@ Nenhuma.
 | CA-B64-15 | automática | `src/test/central-de-ajuda-prints.test.tsx` | quando a imagem carrega, aparece com a descrição e a legenda, dentro de um link que abre em outra aba, sem o espaço reservado |
 | CA-B64-16 | automática | `src/test/central-de-ajuda-prints.test.tsx` | nomes de arquivo únicos, descrição e legenda em todos, e ao menos um print por artigo |
 | CA-B64-17 | automática | `src/test/central-de-ajuda-prints.test.tsx` | a lista de prints que faltam traz exatamente os que não têm arquivo na pasta, com artigo, arquivo e descrição, e o guia lista todos os prints previstos |
-| CA-B64-18 | manual | roteiro abaixo | o Seteads aprova o visual no computador, no celular e no tema escuro |
+| CA-B64-18 | manual | roteiro abaixo | o Seteads aprova o visual dos passos e dos prints no computador e no celular |
 
 ### Roteiro manual — CA-B64-18
-1. Abra o link de prévia da Vercel do pull request e entre com a empresa "[TESTE] Automações B11".
-2. No computador, abra "Central de ajuda" e um artigo. Confira o estilo, a leitura do texto e as caixas "Print a adicionar".
-3. No menu do usuário, troque para o tema escuro e olhe as mesmas duas telas.
-4. Repita no celular (ou com a janela estreita).
+1. Abra o link de prévia da Vercel do pull request, no endereço `/ajuda` (não precisa de login).
+2. No computador, abra um artigo. Confira a leitura do texto e as caixas "Print a adicionar".
+3. Repita no celular (ou com a janela estreita).
 
 ## Arquivos
 
-- **Criar:** `src/app/(auth)/ajuda/components/print-do-artigo.tsx` — mostra o print ou o espaço reservado
+- **Criar:** `src/app/ajuda/components/print-do-artigo.tsx` — mostra o print ou o espaço reservado
 - **Criar:** `public/ajuda/prints/.gitkeep` — a pasta onde os prints entram
 - **Criar:** `docs/central-de-ajuda-prints.md` — guia: onde pôr, como nomear, tamanho e a lista dos prints previstos
 - **Criar:** `src/test/central-de-ajuda-prints.test.tsx` — testes da tabela Prova
 - **Modificar:** `src/lib/ajuda/conteudo.ts` — o print de cada passo (arquivo, descrição e legenda)
 - **Modificar:** `src/lib/ajuda/central.ts` — prints previstos e prints que faltam
-- **Modificar:** `src/app/(auth)/ajuda/[artigo]/page.tsx` — desenha o print abaixo do passo
+- **Modificar:** `src/app/ajuda/[artigo]/page.tsx` — desenha o print abaixo do passo
 
 Reuso: o estilo de caixa tracejada da Agenda (`border-dashed`), as cores do tema (`bg-card`, `text-muted-foreground`).
 

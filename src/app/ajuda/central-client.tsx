@@ -1,6 +1,6 @@
 "use client"
 
-// B64-01: a busca e a lista de temas da central de ajuda.
+// B64-01: a busca e a lista de temas da central de ajuda. B64-03: faixa de abertura.
 
 import { useState } from "react"
 import Link from "next/link"
@@ -18,19 +18,31 @@ export function CentralClient() {
   )
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input
-          type="search"
-          value={termo}
-          onChange={(e) => setTermo(e.target.value)}
-          placeholder="Buscar na ajuda"
-          aria-label="Buscar na ajuda"
-          className="h-10 bg-card pl-9"
-        />
-      </div>
+    <>
+      {/* B64-03: faixa de abertura, com o título e a busca em destaque. */}
+      <section className="border-b border-border bg-card">
+        <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 px-4 py-12 text-center sm:px-6 sm:py-16">
+          <div className="flex flex-col gap-2">
+            <h1 className="text-[30px] font-semibold leading-tight tracking-tight sm:text-[36px]">Central de ajuda</h1>
+            <p className="text-base text-muted-foreground">
+              Passo a passo para usar o CRM no dia a dia. Escolha um assunto ou procure por uma palavra.
+            </p>
+          </div>
+          <div className="relative w-full max-w-xl">
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input
+              type="search"
+              value={termo}
+              onChange={(e) => setTermo(e.target.value)}
+              placeholder="Buscar na ajuda"
+              aria-label="Buscar na ajuda"
+              className="h-12 rounded-xl bg-background pl-12 text-base md:text-base"
+            />
+          </div>
+        </div>
+      </section>
 
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-10 sm:px-6 sm:py-12">
       {temas.length === 0 ? (
         <div role="status" className="flex flex-col items-center gap-3 rounded-md border border-dashed bg-card/60 px-4 py-12 text-center">
           <p className="text-sm text-muted-foreground">
@@ -69,6 +81,7 @@ export function CentralClient() {
           </section>
         ))
       )}
-    </div>
+      </div>
+    </>
   )
 }
