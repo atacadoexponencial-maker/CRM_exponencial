@@ -24,6 +24,7 @@ import { TimelineContato } from "./timeline-contato"
 import { SecaoPedidosContato } from "../../../catalogo/components/secao-pedidos-contato"
 import { formatarWhatsapp } from "../../../catalogo/components/lista-pedidos"
 import { RegistrarCompraDialog } from "./registrar-compra-dialog"
+import { DialogoTrocarNumero } from "./dialogo-trocar-numero"
 import { DialogoExcluirContato } from "../../components/dialogo-excluir-contato"
 import { resumoExclusaoContato, excluirContato, restaurarContato, type ResumoExclusao } from "../../lixeira/actions"
 import { atualizarDadosContato, adicionarTagContato, removerTagContato, atualizarObservacoesContato } from "../../actions"
@@ -84,8 +85,6 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
   const [rascunhoCampos, setRascunhoCampos] = useState<Record<string, EntradaDoCampo>>({})
   const [errosCampos, setErrosCampos] = useState<Record<string, string>>({})
   const [salvandoEdicao, setSalvandoEdicao] = useState(false)
-  // O Atendente não muda os dados fixos, mas preenche os campos personalizados
-  const podeEditarDados = papel !== "atendente"
   const temCampos = !!contactId && camposPersonalizados.length > 0
   const campoDaTag = useCampoDeTag()
   const novaTag = campoDaTag.valor
@@ -104,6 +103,9 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
   const [salvandoObs, setSalvandoObs] = useState(false)
   const [restaurando, setRestaurando] = useState(false)
   const [erroRestaurar, setErroRestaurar] = useState<string | null>(null)
+  // 02/12/2026: só admin e gerente trocam o número (a action confere de novo).
+  const [trocandoNumero, setTrocandoNumero] = useState(false)
+  const podeTrocarNumero = papel === "admin" || papel === "gerente"
 
   const {
     register,
@@ -239,8 +241,11 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
     router.refresh()
   }
 
-  /** Grava os dados (quem pode) e os campos personalizados num Salvar só. */
-  async function salvarEdicao(data: EditFormData | null) {
+  /**
+   * Grava os dados e os campos personalizados num Salvar só. Desde 02/12/2026 o
+   * atendente também edita os dados fixos (relato da D'Rô: o nome ficava o número).
+   */
+  async function salvarEdicao(data: EditFormData) {
     setErroEdicao(null)
     const daTela = temCampos ? conferirCampos(camposPersonalizados, rascunhoCampos) : {}
     setErrosCampos(daTela)
@@ -248,18 +253,16 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
 
     setSalvandoEdicao(true)
     try {
-      if (data) {
-        const resultado = await atualizarDadosContato(contato!.id, {
-          nome: data.nome,
-          tipo: data.tipo || null,
-          cidade: data.cidade || null,
-          uf: data.uf || null,
-          icp: data.icp || null,
-        })
-        if (resultado.erro) {
-          setErroEdicao(resultado.erro)
-          return
-        }
+      const resultado = await atualizarDadosContato(contato!.id, {
+        nome: data.nome,
+        tipo: data.tipo || null,
+        cidade: data.cidade || null,
+        uf: data.uf || null,
+        icp: data.icp || null,
+      })
+      if (resultado.erro) {
+        setErroEdicao(resultado.erro)
+        return
       }
       if (temCampos) {
         const r = await salvarCamposDoContato(contactId!, rascunhoCampos)
@@ -281,7 +284,7 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
     }
   }
 
-  const salvar = podeEditarDados ? handleSubmit(salvarEdicao) : () => salvarEdicao(null)
+  const salvar = handleSubmit(salvarEdicao)
 
   return (
     <div className={cn(CLASSE_DA_PAGINA, "space-y-6 *:max-w-3xl")}>
@@ -414,7 +417,7 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Dados do contato</h2>
-              {!editando && (podeEditarDados || temCampos) && (
+              {!editando && (
                 <Button size="sm" variant="outline" onClick={iniciarEdicao}>
                   <Pencil className="size-3.5" />
                   Editar
@@ -422,7 +425,7 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
               )}
             </div>
 
-            {editando && podeEditarDados ? (
+            {editando ? (
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
@@ -491,7 +494,15 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
             ) : (
               <div className="rounded-lg border divide-y text-sm">
                 <Row label="Nome" value={contato.nome} />
-                <Row label="WhatsApp" value={formatarWhatsapp(contato.telefone.replace(/\D/g, ""))} />
+                <Row
+                  label="WhatsApp"
+                  value={formatarWhatsapp(contato.telefone.replace(/\D/g, ""))}
+                  acao={podeTrocarNumero ? (
+                    <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setTrocandoNumero(true)}>
+                      Trocar número
+                    </Button>
+                  ) : undefined}
+                />
                 <Row label="Tipo" value={contato.tipo ? TIPO_LABEL[contato.tipo] : "—"} />
                 <Row label="Cidade" value={contato.cidade ?? "—"} />
                 <Row label="UF" value={contato.uf ?? "—"} />
@@ -499,6 +510,15 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
               </div>
             )}
           </section>
+
+          {podeTrocarNumero && (
+            <DialogoTrocarNumero
+              contactId={contato.id}
+              numeroAtual={formatarWhatsapp(contato.telefone.replace(/\D/g, ""))}
+              aberto={trocandoNumero}
+              onAbertoChange={setTrocandoNumero}
+            />
+          )}
 
           {/* B38-01: campos criados pela empresa */}
           {temCampos && (
@@ -748,11 +768,12 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
 const AJUDA_ICP = "ICP é o perfil de cliente ideal: diz se o contato já revende este nicho ou se é a primeira vez dele no nicho."
 const AJUDA_RFV = "O perfil RFV classifica o contato pelas compras: há quanto tempo comprou (Recência), quantas vezes (Frequência) e quanto gastou (Valor). É o mesmo da aba RFV dos Relatórios."
 
-function Row({ label, value, ajuda }: { label: string; value: string; ajuda?: React.ReactNode }) {
+function Row({ label, value, ajuda, acao }: { label: string; value: string; ajuda?: React.ReactNode; acao?: React.ReactNode }) {
   return (
     <div className="flex items-center px-4 py-3 gap-4">
       <span className="flex w-28 shrink-0 items-center gap-1 text-muted-foreground">{label}{ajuda}</span>
       <span className="text-foreground">{value}</span>
+      {acao}
     </div>
   )
 }

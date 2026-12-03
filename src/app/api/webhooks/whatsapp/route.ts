@@ -371,6 +371,7 @@ export async function POST(request: NextRequest) {
             media_mime_type: guardada.mimeType,
             media_filename: midiaDaMeta?.filename ?? null,
             media_thumbnail_url: null,
+            media_caption: midiaDaMeta?.legenda ?? null,
           }
           try {
             after(() => converterVideoRecebido({ supabase, mensagem, caminho }))
@@ -392,7 +393,12 @@ export async function POST(request: NextRequest) {
           created_at: messageAt,
           status: null,
           ...(midiaDaMeta
-            ? { media_mime_type: guardada?.mimeType ?? null, media_filename: midiaDaMeta.filename, media_thumbnail_url: null }
+            ? {
+                media_mime_type: guardada?.mimeType ?? null,
+                media_filename: midiaDaMeta.filename,
+                media_thumbnail_url: null,
+                media_caption: midiaDaMeta.legenda,
+              }
             : {}),
         })
 

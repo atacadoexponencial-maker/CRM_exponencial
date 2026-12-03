@@ -244,6 +244,7 @@ export async function registrarEnviadaPeloCelular({
       created_at: enviadaEm,
       status: "enviado",
       sent_from_phone: true,
+      media_caption: TIPOS_COM_ARQUIVO.includes(evento.type) ? evento.text ?? null : null,
     })
 
     // B25-03: só a mensagem gravada dispara; na reentrega o insert falha e as

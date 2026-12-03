@@ -197,6 +197,7 @@ export function ChatLayout({ conversas, temMaisConversas = false, papel, alcance
         media_mime_type?: string | null
         media_filename?: string | null
         media_thumbnail_url?: string | null
+        media_caption?: string | null
       }
       const novaMensagem: Mensagem = {
         id: row.id,
@@ -211,6 +212,7 @@ export function ChatLayout({ conversas, temMaisConversas = false, papel, alcance
         ...(row.media_mime_type ? { tipoDoArquivo: row.media_mime_type } : {}),
         ...(row.media_filename ? { nomeDoArquivo: row.media_filename } : {}),
         ...(row.media_thumbnail_url ? { miniatura: row.media_thumbnail_url } : {}),
+        ...(row.media_caption?.trim() ? { legenda: row.media_caption } : {}),
       }
       setMensagensLocais((prev) => {
         const lista = prev[row.conversation_id]
@@ -442,7 +444,7 @@ export function ChatLayout({ conversas, temMaisConversas = false, papel, alcance
             conversaId={conversaAtiva.id}
             onFechar={() => setFichaAberta(false)}
             onConversaAtualizada={handleConversaAtualizada}
-            podeEditar={papel !== "atendente"}
+            podeEditar
           />
         </div>
       )}

@@ -319,6 +319,7 @@ export async function registrarMensagemRecebida({
       media_mime_type: midia?.mimeType ?? null,
       media_filename: midia?.filename ?? null,
       media_thumbnail_url: midia?.thumbnailUrl ?? null,
+      media_caption: TIPOS_COM_ARQUIVO.includes(evento.type) ? evento.text ?? null : null,
     })
 
     // B11-04: só a mensagem gravada dispara. Na reentrega de um evento que morreu

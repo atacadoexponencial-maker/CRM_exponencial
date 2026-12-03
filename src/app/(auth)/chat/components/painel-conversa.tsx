@@ -443,7 +443,8 @@ export function PainelConversa({ conversa, mensagens, onMensagemEnviada, onMensa
     ? mensagensExibidas.filter((m) =>
         m.tipo === "texto" || m.tipo === "nota_interna"
           ? m.conteudo.toLowerCase().includes(termoBusca.toLowerCase())
-          : false
+          : // A legenda da mídia também é texto do contato (02/12/2026)
+            (m.legenda?.toLowerCase().includes(termoBusca.toLowerCase()) ?? false)
       )
     : mensagensExibidas
 
