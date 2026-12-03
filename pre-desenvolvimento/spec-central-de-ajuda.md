@@ -340,3 +340,24 @@ são reaproveitados:
 ## Perguntas em aberto
 
 Nenhuma.
+
+## Ampliação de 03/12/2026: mais temas e artigos
+
+Pedido do Seteads em 03/12/2026: a central estava curta e não ensinava a conectar o
+número nem explicava os dois tipos de conexão. A tabela de temas passa a ter oito temas
+e 22 artigos. Onde os critérios CA-B64-04, CA-B64-12 e CA-B64-16 dizem "quatro temas" e
+"onze artigos", leia-se "todos os temas e artigos da tabela".
+
+| Tema novo | Artigos |
+|---|---|
+| Conectar o WhatsApp | Os dois tipos de conexão: API Oficial e Canal direto · Como conectar o número pela API Oficial da Meta · Como conectar o número pelo Canal direto (QR Code) · Desconectar, reconectar ou remover um número |
+| Rotina: Agenda, Alertas e Dashboard | Como usar a Agenda · Como usar a Central de Alertas · Como ler o Dashboard |
+| Campanhas e automações | Como criar uma campanha · Como criar uma automação |
+| Equipe e ajustes | Como adicionar usuários e escolher o papel · Como criar etiquetas e mensagens rápidas |
+
+Fica com espaço reservado só o print `conectar-qr-code-3.png` (a tela do QR Code), que
+depende de um número de verdade em pareamento.
+
+Ainda sem artigo, para uma próxima leva: Catálogo e Pedidos, Relatórios, Templates,
+Funis personalizados, Campos personalizados, Times, Permissões, dados da Empresa, saúde
+e ritmo do número, registrar compra e funil de Recompra.

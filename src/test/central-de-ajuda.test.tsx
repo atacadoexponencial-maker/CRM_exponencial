@@ -24,6 +24,12 @@ import { ARTIGOS_DE_AJUDA, TEMAS_DE_AJUDA } from "@/lib/ajuda/conteudo"
 
 const TEMAS_DA_SPEC: Record<string, string[]> = {
   "Primeiros passos": ["Conhecendo o CRM: o que é cada item do menu", "Seu perfil: nome, senha e tema claro ou escuro"],
+  "Conectar o WhatsApp": [
+    "Os dois tipos de conexão: API Oficial e Canal direto",
+    "Como conectar o número pela API Oficial da Meta",
+    "Como conectar o número pelo Canal direto (QR Code)",
+    "Desconectar, reconectar ou remover um número",
+  ],
   "Atendimento no WhatsApp (Chat)": [
     "Como responder uma conversa",
     "Como enviar foto, áudio e arquivo",
@@ -36,6 +42,9 @@ const TEMAS_DA_SPEC: Record<string, string[]> = {
     "Como agendar um lembrete para um lead",
   ],
   Contatos: ["Como encontrar um contato", "Como cadastrar e editar um contato"],
+  "Rotina: Agenda, Alertas e Dashboard": ["Como usar a Agenda", "Como usar a Central de Alertas", "Como ler o Dashboard"],
+  "Campanhas e automações": ["Como criar uma campanha", "Como criar uma automação"],
+  "Equipe e ajustes": ["Como adicionar usuários e escolher o papel", "Como criar etiquetas e mensagens rápidas"],
 }
 
 function menu(papel: "admin" | "gerente" | "atendente", recolhido = false) {
@@ -90,7 +99,7 @@ describe("B64-01 — Entrada para a central (menu do CRM)", () => {
 })
 
 describe("B64-01 — Página inicial da central", () => {
-  it("CA-B64-04: should mostrar os quatro temas com a descrição e o título, o resumo e o link de cada artigo", () => {
+  it("CA-B64-04: should mostrar os temas com a descrição e o título, o resumo e o link de cada artigo", () => {
     render(<CentralDeAjudaPage />)
     expect(screen.getByRole("heading", { level: 1, name: "Central de ajuda" })).toBeInTheDocument()
 
@@ -146,8 +155,8 @@ describe("B64-01 — Página inicial da central", () => {
     fireEvent.click(screen.getByRole("button", { name: "Limpar busca" }))
     expect(campo).toHaveValue("")
     expect(screen.queryByText(/Nenhum artigo encontrado/)).not.toBeInTheDocument()
-    expect(screen.getAllByRole("region")).toHaveLength(4)
-    expect(titulosNaTela()).toHaveLength(11)
+    expect(screen.getAllByRole("region")).toHaveLength(8)
+    expect(titulosNaTela()).toHaveLength(22)
   })
 })
 
@@ -193,7 +202,7 @@ describe("B64-01 — Página do artigo", () => {
     expect(screen.getByRole("link", { name: "Ir para a central de ajuda" })).toHaveAttribute("href", "/ajuda")
   })
 
-  it("CA-B64-12: should ter os onze artigos completos, com endereço único e em tema que existe", () => {
+  it("CA-B64-12: should ter os artigos completos, com endereço único e em tema que existe", () => {
     expect(ARTIGOS_DE_AJUDA.map((a) => a.titulo)).toEqual(Object.values(TEMAS_DA_SPEC).flat())
     expect(TEMAS_DE_AJUDA.map((t) => t.nome)).toEqual(Object.keys(TEMAS_DA_SPEC))
 

@@ -50,6 +50,11 @@ export const TEMAS_DE_AJUDA: TemaDeAjuda[] = [
     descricao: "Para quem está entrando no CRM agora.",
   },
   {
+    id: "whatsapp",
+    nome: "Conectar o WhatsApp",
+    descricao: "Como ligar o número da empresa ao CRM e qual tipo de conexão escolher.",
+  },
+  {
     id: "chat",
     nome: "Atendimento no WhatsApp (Chat)",
     descricao: "Como conversar com os clientes pelo Chat.",
@@ -63,6 +68,21 @@ export const TEMAS_DE_AJUDA: TemaDeAjuda[] = [
     id: "contatos",
     nome: "Contatos",
     descricao: "Onde ficam os dados de cada cliente.",
+  },
+  {
+    id: "rotina",
+    nome: "Rotina: Agenda, Alertas e Dashboard",
+    descricao: "O que olhar todo dia para não esquecer nenhum cliente.",
+  },
+  {
+    id: "envios",
+    nome: "Campanhas e automações",
+    descricao: "Como enviar para muitos contatos e deixar o CRM trabalhar sozinho.",
+  },
+  {
+    id: "equipe",
+    nome: "Equipe e ajustes",
+    descricao: "Para o Admin: usuários, etiquetas e mensagens rápidas.",
   },
 ]
 
@@ -157,6 +177,214 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       },
       {
         texto: "Para sair do CRM, clique em “Sair”, no menu do usuário ou no fim da página do perfil.",
+      },
+    ],
+  },
+
+  // ───────── Conectar o WhatsApp ─────────
+  {
+    slug: "tipos-de-conexao",
+    tema: "whatsapp",
+    titulo: "Os dois tipos de conexão: API Oficial e Canal direto",
+    resumo: "Entenda a diferença entre os dois jeitos de ligar o seu número ao CRM e escolha o melhor para a sua empresa.",
+    abertura:
+      "Para atender pelo CRM, a empresa precisa conectar um número de WhatsApp. Existem dois jeitos de fazer isso, e cada número da empresa pode usar um jeito diferente. Só o Admin conecta números.",
+    passos: [
+      {
+        texto:
+          "No menu, clique em “WhatsApp”, em Configurações, e depois em “Conectar número”. A tela mostra os dois tipos, lado a lado.",
+        print: {
+          arquivo: "tipos-de-conexao-1.png",
+          descricao: "A tela “Conectar um número”, com os cartões “API Oficial da Meta” e “Canal direto (QR Code)” lado a lado.",
+          legenda: "Os dois tipos de conexão.",
+        },
+      },
+      {
+        texto:
+          "“API Oficial da Meta” é o caminho aprovado pela Meta, a dona do WhatsApp. Não há risco de o número ser banido por usar o CRM. Em troca, leva de dias a semanas para ficar pronto, porque exige conta comercial verificada e aprovação do número.",
+      },
+      {
+        texto:
+          "Na API Oficial, você só começa uma conversa com um template, que é uma mensagem aprovada antes pela Meta. Depois que o cliente responde, você escreve o que quiser. A Meta cobra por conversa.",
+        dica: "Se o cliente escreveu primeiro, você responde normalmente, sem template.",
+      },
+      {
+        texto:
+          "“Canal direto (QR Code)” conecta em minutos: você lê um QR Code com o celular, como no WhatsApp Web. Não precisa de aprovação nem de template, e qualquer texto pode ser enviado.",
+      },
+      {
+        texto:
+          "O Canal direto não passa pela Meta e funciona fora dos Termos de Serviço do WhatsApp. Por isso o número pode ser bloqueado pelo WhatsApp, e esse risco é da sua empresa. O risco é maior em disparo em massa e em mensagem para quem não conhece a empresa.",
+        dica: "Antes da primeira conexão pelo Canal direto, o CRM mostra um termo de responsabilidade. Sem aceitar o termo, o CRM não conecta.",
+      },
+      {
+        texto:
+          "Escolha a API Oficial se o número é o principal da empresa e você não pode correr o risco de perdê-lo, ou se vai fazer muitas campanhas.",
+      },
+      {
+        texto:
+          "Escolha o Canal direto se você precisa começar hoje, quer mandar mensagem sem depender de template e aceita o risco de bloqueio do número.",
+      },
+      {
+        texto:
+          "Depois de escolher, siga o passo a passo do tipo escolhido: “Como conectar o número pela API Oficial da Meta” ou “Como conectar o número pelo Canal direto (QR Code)”.",
+      },
+    ],
+  },
+  {
+    slug: "conectar-api-oficial",
+    tema: "whatsapp",
+    titulo: "Como conectar o número pela API Oficial da Meta",
+    resumo: "O passo a passo para ligar o número da empresa pelo caminho oficial da Meta.",
+    abertura:
+      "Pela API Oficial, a conexão é feita em uma janela da própria Meta, com a sua conta do Facebook. Reserve de 10 a 15 minutos e deixe o celular do número por perto. Só o Admin faz esta conexão.",
+    passos: [
+      {
+        texto:
+          "No menu, clique em “WhatsApp”, em Configurações, e depois em “Conectar número”.",
+      },
+      {
+        texto:
+          "Clique no cartão “API Oficial da Meta” e depois em “Continuar”.",
+      },
+      {
+        texto:
+          "Na tela “Conecte o WhatsApp Business”, clique em “Continuar com o Facebook”.",
+        print: {
+          arquivo: "conectar-api-oficial-1.png",
+          descricao: "A tela “Conecte o WhatsApp Business”, com o botão azul “Continuar com o Facebook”.",
+          legenda: "O começo da conexão pela API Oficial.",
+        },
+      },
+      {
+        texto:
+          "Leia a tela “Antes de conectar”. Ela explica o que muda no celular quando o número já está em uso no WhatsApp Business: os aparelhos conectados, como o WhatsApp Web, são desconectados; mensagens temporárias, visualização única e listas de transmissão deixam de funcionar; e os grupos continuam só no celular.",
+        dica: "É preciso abrir o WhatsApp Business no celular pelo menos a cada 14 dias. Se passar disso, o número é desconectado do CRM.",
+        print: {
+          arquivo: "conectar-api-oficial-2.png",
+          descricao: "A tela “Antes de conectar”, com a lista do que muda no celular e o botão “Entendi, abrir a janela da Meta”.",
+          legenda: "O aviso do que muda no celular.",
+        },
+      },
+      {
+        texto:
+          "Se quiser que os contatos das conversas antigas virem cartões no funil, marque “Criar cards no Funil de Entrada para os contatos das conversas antigas”.",
+      },
+      {
+        texto:
+          "Clique em “Entendi, abrir a janela da Meta”. Abre uma janela da Meta.",
+      },
+      {
+        texto:
+          "Na janela da Meta, entre com o Facebook, escolha ou crie a conta do WhatsApp Business e informe o número. Siga até o fim, mantendo o número ativo para receber o código de confirmação.",
+      },
+      {
+        texto:
+          "Quando a janela fecha, o CRM termina a configuração sozinho e abre o “Chat”. O número já aparece em “WhatsApp”, com o selo “Conectado”.",
+        dica: "Se aparecer “Configuração cancelada ou dados incompletos”, a janela foi fechada antes do fim. Clique de novo no botão e vá até a última tela da Meta.",
+      },
+      {
+        texto:
+          "Para começar conversas por este número, crie os seus templates em “Templates”, no menu. A mensagem enviada pelo CRM é cobrada pela Meta; a enviada pelo celular continua gratuita.",
+      },
+    ],
+  },
+  {
+    slug: "conectar-qr-code",
+    tema: "whatsapp",
+    titulo: "Como conectar o número pelo Canal direto (QR Code)",
+    resumo: "O passo a passo para ligar o número lendo um QR Code com o celular.",
+    abertura:
+      "Pelo Canal direto, o número conecta em minutos, do mesmo jeito que o WhatsApp Web. Tenha em mãos o celular do número que vai conectar. Só o Admin faz esta conexão.",
+    passos: [
+      {
+        texto:
+          "No menu, clique em “WhatsApp”, em Configurações, e depois em “Conectar número”.",
+      },
+      {
+        texto:
+          "Clique no cartão “Canal direto (QR Code)”. Aparece um aviso: este canal funciona fora dos Termos de Serviço do WhatsApp e o número pode ser bloqueado.",
+        print: {
+          arquivo: "conectar-qr-code-1.png",
+          descricao: "A tela “Conectar um número” com o cartão “Canal direto (QR Code)” escolhido e o aviso de risco logo abaixo.",
+          legenda: "O Canal direto escolhido, com o aviso de risco.",
+        },
+      },
+      {
+        texto:
+          "Clique em “Continuar”. Na primeira vez, abre o termo de responsabilidade. Leia com calma, marque “Eu li e entendi” e clique em “Aceitar e continuar”.",
+        print: {
+          arquivo: "conectar-qr-code-2.png",
+          descricao: "A janela do termo de responsabilidade do Canal direto, com a caixa “Eu li e entendi” e o botão “Aceitar e continuar”.",
+          legenda: "O termo de responsabilidade.",
+        },
+      },
+      {
+        texto:
+          "O CRM mostra o QR Code na tela “Leia o código no aparelho”.",
+        print: {
+          arquivo: "conectar-qr-code-3.png",
+          descricao: "A tela “Leia o código no aparelho”, com o QR Code, o tempo que falta para expirar e os passos “No celular”.",
+          legenda: "O QR Code e os passos no celular.",
+        },
+      },
+      {
+        texto:
+          "No celular do número, abra o WhatsApp, toque em “Mais opções” e depois em “Aparelhos conectados”.",
+      },
+      {
+        texto:
+          "Toque em “Conectar um aparelho” e aponte a câmera para o código na tela do CRM.",
+        dica: "O código vale por pouco tempo. Se aparecer “Código expirado”, clique em “Gerar novo código”.",
+      },
+      {
+        texto:
+          "Não consegue usar a câmera? Em “Não consegue ler o código?”, informe o número com o código do país (por exemplo, 5511999998888) e clique em “Gerar código”. No celular, toque em “Conectar com número” e digite o código que apareceu no CRM.",
+      },
+      {
+        texto:
+          "Espere o selo mudar de “Aguardando leitura” para “Conectado”. Pronto: as mensagens do número passam a chegar no “Chat”.",
+      },
+    ],
+  },
+  {
+    slug: "cuidar-do-numero",
+    tema: "whatsapp",
+    titulo: "Desconectar, reconectar ou remover um número",
+    resumo: "O que fazer quando o número cai, quando você quer pausar ou quando não vai mais usar.",
+    abertura:
+      "Todos os números da empresa ficam em “WhatsApp”, no menu, em Configurações. Cada cartão mostra o número, o tipo de conexão (“API Oficial” ou “Canal direto”) e o estado.",
+    passos: [
+      {
+        texto:
+          "Abra “WhatsApp”, no menu. Em “Números conectados”, veja o selo de cada número: “Conectado”, “Conectando”, “Aguardando leitura” ou “Desconectado”.",
+        print: {
+          arquivo: "cuidar-do-numero-1.png",
+          descricao: "A lista “Números conectados”, com o cartão de um número do Canal direto, o selo “Conectado” e os botões “Desconectar”, “Encerrar no aparelho” e “Remover”.",
+          legenda: "Os números da empresa e o estado de cada um.",
+        },
+      },
+      {
+        texto:
+          "Para parar de usar um número por um tempo, clique em “Desconectar” e confirme. As conversas e os contatos continuam no CRM. No Canal direto, “Encerrar no aparelho” também desliga a sessão no celular.",
+      },
+      {
+        texto:
+          "Para voltar a usar, clique em “Reconectar”.",
+        dica: "No Canal direto, se a sessão foi encerrada no celular, o CRM pede a leitura de um QR Code novo. O número continua o mesmo.",
+      },
+      {
+        texto:
+          "Para deixar de usar o número de vez, use “Remover”. Ninguém da empresa envia nem recebe mais mensagens por ele no CRM, e as conversas ficam só para consulta.",
+        dica: "Quer só dar uma pausa? Use “Desconectar”. Um número removido fica livre, e qualquer empresa pode conectá-lo.",
+      },
+      {
+        texto:
+          "Se um número da API Oficial parou de receber mensagens, clique em “Corrigir recebimento de mensagens”, no quadro “API Oficial da Meta”.",
+      },
+      {
+        texto:
+          "Quando um número cai ou é bloqueado, o CRM avisa em “Alertas”, no menu.",
       },
     ],
   },
@@ -540,6 +768,327 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       {
         texto:
           "Em “Observações”, anote o que a equipe precisa saber sobre o cliente. O cliente não vê essas anotações.",
+      },
+    ],
+  },
+  // ───────── Rotina ─────────
+  {
+    slug: "usar-a-agenda",
+    tema: "rotina",
+    titulo: "Como usar a Agenda",
+    resumo: "Veja os seus lembretes do dia e marque o que já foi feito.",
+    abertura:
+      "A Agenda junta tudo o que você precisa lembrar: os lembretes criados pelas automações e os follow-ups que você mesmo agendou.",
+    passos: [
+      {
+        texto:
+          "No menu, clique em “Agenda”. A página “Minha Agenda” mostra os seus lembretes pendentes.",
+        print: {
+          arquivo: "usar-a-agenda-1.png",
+          descricao: "A página “Minha Agenda” com um lembrete pendente e os botões “Conversa”, “Adiar” e “Feito”.",
+          legenda: "Os lembretes pendentes na Agenda.",
+        },
+      },
+      {
+        texto:
+          "Para criar um lembrete, clique em “Novo follow-up”.",
+      },
+      {
+        texto:
+          "Em “Contato”, busque o cliente pelo nome ou telefone. Escolha a “Data” e, se quiser, a “Hora”. Em “Nota”, escreva o que precisa fazer.",
+        print: {
+          arquivo: "usar-a-agenda-2.png",
+          descricao: "A janela “Novo follow-up” preenchida com o contato, a data, a hora e a nota.",
+          legenda: "Criando um follow-up.",
+        },
+      },
+      {
+        texto:
+          "Clique em “Agendar”. O lembrete entra na sua Agenda e também aparece em “Para hoje”, no Dashboard, quando chegar o dia.",
+      },
+      {
+        texto:
+          "Em cada lembrete, “Conversa” abre o chat do cliente e “Adiar” empurra o lembrete para outro dia. Quando fizer o que estava combinado, clique em “Feito”. Se marcou sem querer, clique em “Desfazer”.",
+      },
+      {
+        texto:
+          "Admin e Gerente podem ver os lembretes de todo mundo em “Agenda da equipe”, no alto da página.",
+        dica: "Você também agenda um lembrete direto do cartão do lead, no Pipeline, com o botão “Agendar tarefa”.",
+      },
+    ],
+  },
+  {
+    slug: "entender-os-alertas",
+    tema: "rotina",
+    titulo: "Como usar a Central de Alertas",
+    resumo: "O CRM avisa quando um lead ou cliente fica tempo demais sem atividade.",
+    abertura:
+      "A Central de Alertas mostra os leads e clientes que passaram do limite de dias sem atividade. Assim ninguém fica esquecido.",
+    passos: [
+      {
+        texto:
+          "No menu, clique em “Alertas”. Os alertas aparecem separados por tipo, como “Lead sem resposta”.",
+        print: {
+          arquivo: "entender-os-alertas-1.png",
+          descricao: "A Central de Alertas com um alerta “Lead sem resposta”, mostrando o nome do lead, a etapa e há quantos dias está sem atividade.",
+          legenda: "Um alerta de lead sem resposta.",
+        },
+      },
+      {
+        texto:
+          "Cada alerta mostra o nome, a etapa do funil, há quantos dias está sem atividade e quem é o atendente.",
+      },
+      {
+        texto:
+          "Para ver só um tipo, use o filtro “Todos os tipos”. Os tipos são: “Lead sem resposta”, “Cliente sem recompra”, “Cliente em risco” e “Cliente inativo”.",
+      },
+      {
+        texto:
+          "Depois de resolver, clique em “Dispensar” para tirar o alerta da lista.",
+      },
+      {
+        texto:
+          "Para mudar depois de quantos dias o CRM avisa, clique em “Ajustes” e troque os números em “Ajustes dos alertas”.",
+        print: {
+          arquivo: "entender-os-alertas-2.png",
+          descricao: "A janela “Ajustes dos alertas”, com os campos de dias de cada tipo de alerta.",
+          legenda: "Os limites de dias de cada alerta.",
+        },
+      },
+      {
+        texto:
+          "A Central também avisa quando um número de WhatsApp é desconectado ou bloqueado.",
+      },
+    ],
+  },
+  {
+    slug: "ler-o-dashboard",
+    tema: "rotina",
+    titulo: "Como ler o Dashboard",
+    resumo: "Os números do dia a dia: vendas, leads novos, funil e quem está esperando resposta.",
+    abertura:
+      "O Dashboard é a primeira tela do CRM. Ele resume como estão as vendas e o atendimento. O atendente vê só os próprios números; Admin e Gerente veem os da empresa.",
+    passos: [
+      {
+        texto:
+          "No menu, clique em “Dashboard”.",
+        print: {
+          arquivo: "ler-o-dashboard-1.png",
+          descricao: "O Dashboard, com os números do alto, o “Funil de Entrada”, o quadro “Para hoje” e a lista “Esperando resposta”.",
+          legenda: "A visão geral do Dashboard.",
+        },
+      },
+      {
+        texto:
+          "No alto ficam os números do período: quanto foi faturado, o ticket médio, os novos leads e a taxa de recompra.",
+      },
+      {
+        texto:
+          "Para mudar o período, use o filtro “Últimos 30 dias”. Admin e Gerente também podem escolher um atendente em “Todos os atendentes”.",
+      },
+      {
+        texto:
+          "“Funil de Entrada” mostra quantos leads estão em cada etapa. Clique em “Abrir pipeline” para ver os cartões.",
+      },
+      {
+        texto:
+          "“Para hoje” mostra os seus lembretes do dia. Clique em “Ver agenda” para ver todos.",
+      },
+      {
+        texto:
+          "“Esperando resposta” lista os clientes que escreveram e ainda não tiveram retorno, com o tempo de espera. Clique em “Ir para o chat” para responder.",
+        dica: "Comece o dia por “Esperando resposta”: quem espera há mais tempo aparece em vermelho.",
+      },
+      {
+        texto:
+          "Admin e Gerente podem comparar os vendedores em “Performance por vendedor”.",
+      },
+    ],
+  },
+
+  // ───────── Campanhas e automações ─────────
+  {
+    slug: "criar-campanha",
+    tema: "envios",
+    titulo: "Como criar uma campanha",
+    resumo: "Envie a mesma mensagem para vários contatos de uma vez, cada um na sua conversa.",
+    abertura:
+      "Campanha é um disparo para vários contatos escolhidos por filtro. Cada contato recebe a mensagem individualmente. Só Admin e Gerente criam campanhas, e é preciso ter um número de WhatsApp conectado.",
+    passos: [
+      {
+        texto:
+          "No menu, clique em “Campanhas” e depois em “Nova campanha”.",
+      },
+      {
+        texto:
+          "Na etapa 1, “Destinatários”, dê um nome à campanha em “Nome da campanha”.",
+      },
+      {
+        texto:
+          "Clique em “Filtrar” para escolher quem recebe, por exemplo por cidade, tag ou classificação. Sem filtro, a campanha vai para todos os contatos com WhatsApp válido. A lista abaixo mostra quantos são.",
+        print: {
+          arquivo: "criar-campanha-1.png",
+          descricao: "A etapa 1 de “Nova campanha”, com o nome da campanha, o botão “Filtrar” e a lista de destinatários.",
+          legenda: "Escolhendo os destinatários.",
+        },
+      },
+      {
+        texto:
+          "Clique em “Próximo”. Na etapa da mensagem, escolha o número em “Enviar pelo número” e o “Tipo de mensagem”.",
+      },
+      {
+        texto:
+          "Em número da API Oficial, escolha um template aprovado e diga de onde vem cada variável, como o nome do contato. Em número do Canal direto, escreva o texto livre; template só existe na API Oficial.",
+        dica: "No Canal direto, disparo em massa aumenta o risco de o WhatsApp bloquear o número. Prefira listas pequenas e de quem já conhece a empresa.",
+      },
+      {
+        texto:
+          "Confira o “Preview” e clique em “Próximo”. Em “Quando enviar”, escolha enviar agora ou agendar a “Data” e a “Hora”.",
+      },
+      {
+        texto:
+          "Clique em “Confirmar e enviar agora” ou em “Confirmar e agendar”.",
+        dica: "Não terminou? Clique em “Salvar como rascunho” e continue depois.",
+      },
+      {
+        texto:
+          "Para acompanhar, abra a campanha na lista. O relatório mostra o total enviado, a taxa de entrega, a taxa de leitura e o status de cada destinatário.",
+      },
+    ],
+  },
+  {
+    slug: "criar-automacao",
+    tema: "envios",
+    titulo: "Como criar uma automação",
+    resumo: "Deixe o CRM responder, organizar e distribuir as conversas sozinho.",
+    abertura:
+      "Uma automação é um fluxo de blocos. Ela começa em um gatilho (o que faz a automação rodar) e segue por condições e ações que você liga como quiser. Só o Admin cria automações.",
+    passos: [
+      {
+        texto:
+          "No menu, clique em “Automações”.",
+      },
+      {
+        texto:
+          "O jeito mais fácil de começar é por um modelo pronto: clique em “Modelos”, escolha um e clique em “Usar modelo”. O modelo abre desligado, para você ajustar antes de salvar.",
+        print: {
+          arquivo: "criar-automacao-1.png",
+          descricao: "A janela “Modelos de automação”, com os modelos prontos e o botão “Usar modelo” em cada um.",
+          legenda: "Os modelos prontos.",
+        },
+      },
+      {
+        texto:
+          "Para começar do zero, clique em “Nova automação” e escreva o nome em “Nome da automação”.",
+      },
+      {
+        texto:
+          "Clique no bloco “Gatilho” e escolha quando a automação roda, por exemplo quando um card muda de etapa ou quando o contato manda mensagem.",
+        print: {
+          arquivo: "criar-automacao-2.png",
+          descricao: "O editor de automação, com o bloco “Gatilho” no meio da tela e os botões “Adicionar bloco”, “Testar com um contato”, “Salvar” e “Salvar e ativar” no alto.",
+          legenda: "O editor, com o bloco do gatilho.",
+        },
+      },
+      {
+        texto:
+          "Clique no “+” embaixo do gatilho para escolher o próximo bloco. Pode ser uma ação (como enviar mensagem, pôr etiqueta ou criar lembrete na Agenda), uma “Condição (sim / não)” ou uma espera.",
+      },
+      {
+        texto:
+          "Na condição, o fluxo se divide em dois caminhos: um para quando ela vale (sim) e outro para quando não vale (não).",
+      },
+      {
+        texto:
+          "Antes de ligar, clique em “Testar com um contato” para ver o que a automação faria, sem enviar nada.",
+      },
+      {
+        texto:
+          "Clique em “Salvar e ativar”. Se quiser guardar sem ligar, clique em “Salvar”.",
+        dica: "Em “Histórico”, você vê cada vez que uma automação rodou e o que aconteceu.",
+      },
+    ],
+  },
+
+  // ───────── Equipe e ajustes ─────────
+  {
+    slug: "adicionar-usuarios",
+    tema: "equipe",
+    titulo: "Como adicionar usuários e escolher o papel",
+    resumo: "Coloque a sua equipe no CRM e diga o que cada pessoa pode fazer.",
+    abertura:
+      "Cada pessoa da equipe entra no CRM com o próprio e-mail e senha. O papel define o que ela vê. Só o Admin adiciona usuários.",
+    passos: [
+      {
+        texto:
+          "No menu, clique em “Usuários”, em Configurações, e depois em “Adicionar usuário”.",
+      },
+      {
+        texto:
+          "Preencha o “Nome”, o “E-mail” e uma “Senha temporária” de pelo menos 8 caracteres.",
+        print: {
+          arquivo: "adicionar-usuarios-1.png",
+          descricao: "A janela “Adicionar usuário”, com nome, e-mail, senha temporária, papel e times.",
+          legenda: "Adicionando um usuário.",
+        },
+      },
+      {
+        texto:
+          "Escolha o “Papel”. “Admin” vê e configura tudo. “Gerente” acompanha a equipe, as campanhas e os números de todos. “Atendente” atende e vê só o que é dele.",
+      },
+      {
+        texto:
+          "Em “Times”, marque de quais times a pessoa faz parte, como “Entrada” (clientes novos) ou “Recompra” (quem já comprou).",
+      },
+      {
+        texto:
+          "Salve e passe o e-mail e a senha temporária para a pessoa.",
+        dica: "Peça para ela trocar a senha no primeiro acesso, em “Meu perfil”.",
+      },
+      {
+        texto:
+          "Se alguém sair da empresa, clique nos três pontinhos da linha e escolha “Desativar usuário”. A pessoa não entra mais, e o histórico dela continua no CRM. Para voltar, use “Reativar usuário”.",
+      },
+    ],
+  },
+  {
+    slug: "criar-etiquetas-e-mensagens-rapidas",
+    tema: "equipe",
+    titulo: "Como criar etiquetas e mensagens rápidas",
+    resumo: "Cadastre as etiquetas e as respostas prontas que a equipe usa no Chat.",
+    abertura:
+      "As etiquetas e as mensagens rápidas que aparecem no Chat são criadas pelo Admin, em Configurações. Depois de criadas, valem para toda a equipe.",
+    passos: [
+      {
+        texto:
+          "Para criar uma etiqueta, clique em “Etiquetas”, no menu, e depois em “Nova etiqueta”.",
+      },
+      {
+        texto:
+          "Escreva o nome, escolha a cor e salve. A lista mostra em quantas conversas cada etiqueta está.",
+        print: {
+          arquivo: "criar-etiquetas-e-mensagens-rapidas-1.png",
+          descricao: "A página “Etiquetas”, com a lista de etiquetas, a cor de cada uma e o número de conversas.",
+          legenda: "As etiquetas da empresa.",
+        },
+      },
+      {
+        texto:
+          "Para criar uma mensagem rápida, clique em “Mensagens Rápidas”, no menu, e depois em “Nova mensagem”.",
+      },
+      {
+        texto:
+          "Escreva o atalho, que é o nome curto da mensagem, e o conteúdo, que é o texto enviado ao cliente. Salve.",
+        print: {
+          arquivo: "criar-etiquetas-e-mensagens-rapidas-2.png",
+          descricao: "A página “Mensagens Rápidas”, com o atalho e o conteúdo de cada mensagem.",
+          legenda: "As mensagens rápidas da empresa.",
+        },
+      },
+      {
+        texto:
+          "Para mudar ou apagar, clique nos três pontinhos da linha.",
+        dica: "Comece pelas perguntas que mais se repetem: pedido mínimo, formas de pagamento e prazo de entrega.",
       },
     ],
   },

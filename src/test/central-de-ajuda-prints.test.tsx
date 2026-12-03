@@ -81,7 +81,7 @@ describe("B64-02 — Prints e espaços reservados", () => {
       expect(print.descricao.trim(), print.arquivo).not.toBe("")
       expect(print.legenda.trim(), print.arquivo).not.toBe("")
     }
-    expect(ARTIGOS_DE_AJUDA).toHaveLength(11)
+    expect(ARTIGOS_DE_AJUDA).toHaveLength(22)
     for (const artigo of ARTIGOS_DE_AJUDA) {
       expect(prints.filter((p) => p.slug === artigo.slug).length, artigo.slug).toBeGreaterThanOrEqual(1)
     }

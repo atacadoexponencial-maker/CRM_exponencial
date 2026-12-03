@@ -44,6 +44,13 @@ mesma lista.
 | `conhecendo-o-menu-2.png` | Conhecendo o CRM: o que é cada item do menu | 8 | O pé do menu, com o item “Central de ajuda” e o nome do usuário logo abaixo. |
 | `seu-perfil-1.png` | Seu perfil: nome, senha e tema claro ou escuro | 2 | O menu do usuário aberto, mostrando “Tema” com as opções “Claro” e “Escuro”, “Meu perfil” e “Sair”. |
 | `seu-perfil-2.png` | Seu perfil: nome, senha e tema claro ou escuro | 4 | A página “Meu perfil”, com “Dados do perfil” (nome e e-mail) e “Segurança” (troca de senha). |
+| `tipos-de-conexao-1.png` | Os dois tipos de conexão: API Oficial e Canal direto | 1 | A tela “Conectar um número”, com os cartões “API Oficial da Meta” e “Canal direto (QR Code)” lado a lado. |
+| `conectar-api-oficial-1.png` | Como conectar o número pela API Oficial da Meta | 3 | A tela “Conecte o WhatsApp Business”, com o botão azul “Continuar com o Facebook”. |
+| `conectar-api-oficial-2.png` | Como conectar o número pela API Oficial da Meta | 4 | A tela “Antes de conectar”, com a lista do que muda no celular e o botão “Entendi, abrir a janela da Meta”. |
+| `conectar-qr-code-1.png` | Como conectar o número pelo Canal direto (QR Code) | 2 | A tela “Conectar um número” com o cartão “Canal direto (QR Code)” escolhido e o aviso de risco logo abaixo. |
+| `conectar-qr-code-2.png` | Como conectar o número pelo Canal direto (QR Code) | 3 | A janela do termo de responsabilidade do Canal direto, com a caixa “Eu li e entendi” e o botão “Aceitar e continuar”. |
+| `conectar-qr-code-3.png` | Como conectar o número pelo Canal direto (QR Code) | 4 | A tela “Leia o código no aparelho”, com o QR Code, o tempo que falta para expirar e os passos “No celular”. |
+| `cuidar-do-numero-1.png` | Desconectar, reconectar ou remover um número | 1 | A lista “Números conectados”, com o cartão de um número do Canal direto, o selo “Conectado” e os botões “Desconectar”, “Encerrar no aparelho” e “Remover”. |
 | `responder-conversa-1.png` | Como responder uma conversa | 2 | A tela do Chat, com a caixa de entrada à esquerda e uma conversa aberta à direita. |
 | `responder-conversa-2.png` | Como responder uma conversa | 3 | A parte de baixo da conversa, com uma resposta digitada no campo “Digite uma mensagem...”. |
 | `responder-conversa-3.png` | Como responder uma conversa | 6 | O menu dos três pontinhos aberto em uma conversa em atendimento, mostrando “Etiquetas”, “Transferir” e “Resolver”. |
@@ -62,6 +69,17 @@ mesma lista.
 | `encontrar-contato-2.png` | Como encontrar um contato | 5 | A ficha de um contato, com os dados, as tags, as observações e o histórico de compras. |
 | `cadastrar-e-editar-contato-1.png` | Como cadastrar e editar um contato | 2 | A janela “Novo contato” preenchida com nome e WhatsApp. |
 | `cadastrar-e-editar-contato-2.png` | Como cadastrar e editar um contato | 5 | A ficha do contato na parte das “Tags” e das “Observações”. |
+| `usar-a-agenda-1.png` | Como usar a Agenda | 1 | A página “Minha Agenda” com um lembrete pendente e os botões “Conversa”, “Adiar” e “Feito”. |
+| `usar-a-agenda-2.png` | Como usar a Agenda | 3 | A janela “Novo follow-up” preenchida com o contato, a data, a hora e a nota. |
+| `entender-os-alertas-1.png` | Como usar a Central de Alertas | 1 | A Central de Alertas com um alerta “Lead sem resposta”, mostrando o nome do lead, a etapa e há quantos dias está sem atividade. |
+| `entender-os-alertas-2.png` | Como usar a Central de Alertas | 5 | A janela “Ajustes dos alertas”, com os campos de dias de cada tipo de alerta. |
+| `ler-o-dashboard-1.png` | Como ler o Dashboard | 1 | O Dashboard, com os números do alto, o “Funil de Entrada”, o quadro “Para hoje” e a lista “Esperando resposta”. |
+| `criar-campanha-1.png` | Como criar uma campanha | 3 | A etapa 1 de “Nova campanha”, com o nome da campanha, o botão “Filtrar” e a lista de destinatários. |
+| `criar-automacao-1.png` | Como criar uma automação | 2 | A janela “Modelos de automação”, com os modelos prontos e o botão “Usar modelo” em cada um. |
+| `criar-automacao-2.png` | Como criar uma automação | 4 | O editor de automação, com o bloco “Gatilho” no meio da tela e os botões “Adicionar bloco”, “Testar com um contato”, “Salvar” e “Salvar e ativar” no alto. |
+| `adicionar-usuarios-1.png` | Como adicionar usuários e escolher o papel | 2 | A janela “Adicionar usuário”, com nome, e-mail, senha temporária, papel e times. |
+| `criar-etiquetas-e-mensagens-rapidas-1.png` | Como criar etiquetas e mensagens rápidas | 2 | A página “Etiquetas”, com a lista de etiquetas, a cor de cada uma e o número de conversas. |
+| `criar-etiquetas-e-mensagens-rapidas-2.png` | Como criar etiquetas e mensagens rápidas | 4 | A página “Mensagens Rápidas”, com o atalho e o conteúdo de cada mensagem. |
 
 ## Como criar um lugar novo de print
 
