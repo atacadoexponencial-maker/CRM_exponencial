@@ -28,6 +28,10 @@ import { contatosDoFiltroPorCampo } from "@/lib/campos-personalizados-servidor"
 import { listarMinhaAgenda, type ItemAgenda } from "@/app/(auth)/agenda/actions"
 import { previaDaMensagemGravada } from "@/lib/whatsapp/recebimento"
 import { fusoDaEmpresa } from "@/lib/fuso-da-empresa"
+import { emPedacos, lerTodasAsLinhas } from "@/lib/ler-todas-as-linhas"
+
+/** Quantos cards vão em cada consulta do histórico (o filtro vai no endereço da requisição). */
+const CARDS_POR_CONSULTA = 200
 
 export type { FiltroDashboard, MetricasDashboard, PerformanceVendedor, PeriodoKey } from "@/lib/metricas-dashboard"
 export type { EtapaComQuantidade, Variacao, VariacoesDashboard } from "@/lib/painel-dashboard"
@@ -40,49 +44,65 @@ async function carregarDados(filtro: FiltroDashboard) {
   // restringe, mas forçamos o filtro para purchases e consistência)
   const atendenteId = perfil.role === "atendente" ? user.id : (filtro.atendenteId ?? null)
 
-  let cardsQuery = supabase
-    .from("pipeline_cards")
-    .select("id, contact_id, etapa, funil, atendente_id, created_at")
-    .eq("workspace_id", perfil.workspace_id)
-
-  if (atendenteId) cardsQuery = cardsQuery.eq("atendente_id", atendenteId)
   // B38-07: contatos do filtro por campo, para os cards (e as compras, abaixo)
   const doCampoDosCards = await contatosDoFiltroPorCampo(supabase, perfil.workspace_id, filtro.campo)
 
-  const [{ data: cardsData }, { data: purchasesData }] = await Promise.all([
-    cardsQuery,
-    supabase
-      .from("contact_purchases")
-      // B13-03: compra de contato na lixeira não conta; volta ao restaurar.
-      // B30-03: atendente da venda, para a performance e o filtro por atendente.
-      .select("contact_id, data, valor, atendente_id, contato:contacts!inner(excluido_em)")
-      .eq("workspace_id", perfil.workspace_id)
-      .is("contato.excluido_em", null),
+  // Todas as linhas, e não só as 1000 primeiras que o Supabase devolve por consulta
+  const [cardsData, purchasesData] = await Promise.all([
+    lerTodasAsLinhas<CardRow>((de, ate) => {
+      let consulta = supabase
+        .from("pipeline_cards")
+        .select("id, contact_id, etapa, funil, atendente_id, created_at")
+        .eq("workspace_id", perfil.workspace_id)
+      if (atendenteId) consulta = consulta.eq("atendente_id", atendenteId)
+      return consulta.order("id").range(de, ate) as unknown as PromiseLike<{ data: CardRow[] | null; error: unknown }>
+    }),
+    lerTodasAsLinhas<PurchaseRow>(
+      (de, ate) =>
+        supabase
+          .from("contact_purchases")
+          // B13-03: compra de contato na lixeira não conta; volta ao restaurar.
+          // B30-03: atendente da venda, para a performance e o filtro por atendente.
+          .select("contact_id, data, valor, atendente_id, contato:contacts!inner(excluido_em)")
+          .eq("workspace_id", perfil.workspace_id)
+          .is("contato.excluido_em", null)
+          .order("id")
+          .range(de, ate) as unknown as PromiseLike<{ data: PurchaseRow[] | null; error: unknown }>
+    ),
   ])
 
-  const cards = ((cardsData ?? []) as CardRow[]).filter((c) => !doCampoDosCards || (!!c.contact_id && doCampoDosCards.has(c.contact_id)))
+  const cards = cardsData.filter((c) => !doCampoDosCards || (!!c.contact_id && doCampoDosCards.has(c.contact_id)))
 
-  const cardIds = cards.map((c) => c.id)
-  let history: HistoryRow[] = []
-  if (cardIds.length > 0) {
-    const { data: historyData } = await supabase
-      .from("pipeline_card_history")
-      .select("card_id, para_etapa, created_at")
-      .in("card_id", cardIds)
-    history = (historyData ?? []) as HistoryRow[]
+  const history: HistoryRow[] = []
+  for (const ids of emPedacos(cards.map((c) => c.id), CARDS_POR_CONSULTA)) {
+    history.push(
+      ...(await lerTodasAsLinhas<HistoryRow>(
+        (de, ate) =>
+          supabase
+            .from("pipeline_card_history")
+            .select("card_id, para_etapa, created_at")
+            .in("card_id", ids)
+            .order("id")
+            .range(de, ate) as unknown as PromiseLike<{ data: HistoryRow[] | null; error: unknown }>
+      ))
+    )
   }
 
   // B45-04: com filtro de atendente, as compras dos contatos da carteira dele
-  let purchases = (purchasesData ?? []) as PurchaseRow[]
+  let purchases = purchasesData
   // B38-07: só as compras dos contatos que atendem ao filtro por campo
   if (doCampoDosCards) purchases = purchases.filter((p) => doCampoDosCards.has(p.contact_id))
   if (atendenteId) {
-    const { data: carteira } = await supabase
-      .from("contacts")
-      .select("id")
-      .eq("workspace_id", perfil.workspace_id)
-      .eq("atendente_id", atendenteId)
-    const contatosDoAtendente = new Set<string | null>((carteira ?? []).map((c) => c.id))
+    const carteira = await lerTodasAsLinhas<{ id: string }>((de, ate) =>
+      supabase
+        .from("contacts")
+        .select("id")
+        .eq("workspace_id", perfil.workspace_id)
+        .eq("atendente_id", atendenteId)
+        .order("id")
+        .range(de, ate)
+    )
+    const contatosDoAtendente = new Set<string | null>(carteira.map((c) => c.id))
     purchases = purchases.filter((p) => compraEhDoAtendente(p, contatosDoAtendente))
   }
 
