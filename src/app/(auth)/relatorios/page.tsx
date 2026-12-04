@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { sessaoAtual } from "@/lib/sessao"
+import { LOGIN_SEM_PERFIL, sessaoAtual } from "@/lib/sessao"
 import { hojeNoFuso, periodoPadrao } from "@/lib/relatorios/visao-geral"
 import { buscarVisaoGeral } from "./actions"
 import { RelatoriosClient } from "./components/relatorios-client"
@@ -12,7 +12,8 @@ export const metadata = { title: "Relatórios" }
 
 export default async function RelatoriosPage({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
   const { supabase, user, perfil } = await sessaoAtual()
-  if (!user || !perfil) redirect("/login")
+  if (!user) redirect("/login")
+  if (!perfil) redirect(LOGIN_SEM_PERFIL)
 
   const { aba } = await searchParams
   const hoje = hojeNoFuso(await fusoDaEmpresa())
@@ -27,7 +28,7 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
       .order("name"),
     listarCamposDaEmpresa(),
   ])
-  if (!visao) redirect("/login")
+  if (!visao) redirect(LOGIN_SEM_PERFIL)
 
   const atendentes = (atendentesData ?? []).map((a) => ({ id: a.id, nome: a.name }))
 

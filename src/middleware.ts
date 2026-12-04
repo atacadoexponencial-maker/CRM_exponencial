@@ -21,7 +21,9 @@ function rotaPublica(pathname: string): boolean {
   return PREFIXOS_PUBLICOS.some((p) => pathname.startsWith(p))
 }
 
-const ROTAS_DE_ENTRADA = ['/login', '/cadastro', '/esqueci-minha-senha']
+// Check-up 02/12: "/esqueci-minha-senha" saiu daqui. Quem abre um link de senha vencido
+// estando logado clica em "Pedir outro link" e precisa chegar ao pedido, não ao Dashboard.
+const ROTAS_DE_ENTRADA = ['/login', '/cadastro']
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -67,6 +69,18 @@ export async function middleware(request: NextRequest) {
     // Dashboard → ...), e ele ficava só com o menu, sem aviso. Aqui a sessão é
     // apagada e a tela de login abre com o aviso.
     if (pathname === '/login' && request.nextUrl.searchParams.get('motivo') === 'desativada') {
+      for (const { name } of request.cookies.getAll()) {
+        if (name.startsWith('sb-') && name.includes('-auth-token')) supabaseResponse.cookies.delete(name)
+      }
+      return supabaseResponse
+    }
+    // A assinatura pode valer por até uma hora depois de a sessão ter sido encerrada
+    // no Auth (senha trocada, saída em outro aparelho). Nesse intervalo as telas não
+    // reconhecem a pessoa e mandam para cá; devolvê-la ao Dashboard fechava um laço
+    // de redirecionamentos. Só nas rotas de entrada, e só para quem traz sessão, vale
+    // a ida ao Auth: sem usuário de verdade, a sessão é apagada e o formulário abre.
+    const { data: conferida } = await supabase.auth.getUser()
+    if (!conferida?.user) {
       for (const { name } of request.cookies.getAll()) {
         if (name.startsWith('sb-') && name.includes('-auth-token')) supabaseResponse.cookies.delete(name)
       }

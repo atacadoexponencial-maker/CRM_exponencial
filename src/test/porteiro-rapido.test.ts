@@ -18,6 +18,8 @@ type Chaves = { privada: CryptoKey; jwk: JsonWebKey & { kid: string; alg: string
 let certa: Chaves
 let outra: Chaves
 let chamadas: string[] = []
+/** O Auth falso reconhece a sessão em /auth/v1/user? Por padrão, recusa. */
+let authReconhece = false
 
 async function gerarChaves(kid: string): Promise<Chaves> {
   const par = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"])
@@ -76,6 +78,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   chamadas = []
+  authReconhece = false
   vi.stubGlobal(
     "fetch",
     vi.fn(async (entrada: RequestInfo | URL, init?: RequestInit) => {
@@ -86,6 +89,9 @@ beforeEach(() => {
       }
       if (url.includes("/auth/v1/token") && url.includes("refresh_token")) {
         return Response.json(await sessao(certa))
+      }
+      if (url.includes("/auth/v1/user") && authReconhece) {
+        return Response.json({ id: USUARIO, aud: "authenticated", role: "authenticated", email: "ana@empresa.com" })
       }
       // /auth/v1/user: o Auth recusa qualquer sessão que chegue até ele.
       return Response.json({ code: 401, error_code: "bad_jwt", msg: "invalid JWT" }, { status: 401 })
@@ -169,11 +175,34 @@ describe("porteiro rápido", () => {
   })
 
   it("QA 06/10: logado sem motivo abrindo /login vai para o Dashboard", async () => {
+    authReconhece = true
     const cookie = cookieDaSessao(await sessao(certa))
 
     const resposta = await middleware(pedido("/login", cookie))
 
     expect(destino(resposta)?.pathname).toBe("/dashboard")
+  })
+
+  it("check-up 02/12: sessão assinada que o Auth não reconhece mais abre o login e é apagada, sem laço", async () => {
+    // Senha trocada ou saída em outro aparelho: a assinatura ainda vale, mas as telas
+    // não reconhecem a pessoa e mandam para /login. Devolver ao Dashboard fechava um laço.
+    const cookie = cookieDaSessao(await sessao(certa))
+
+    const resposta = await middleware(pedido("/login", cookie))
+
+    expect(passou(resposta)).toBe(true)
+    expect(destino(resposta)).toBeNull()
+    const apagado = resposta.cookies.getAll().find((c) => c.name === COOKIE)
+    expect(apagado?.value).toBe("")
+  })
+
+  it("check-up 02/12: logado abre o pedido de link de senha nova", async () => {
+    const cookie = cookieDaSessao(await sessao(certa))
+
+    const resposta = await middleware(pedido("/esqueci-minha-senha", cookie))
+
+    expect(passou(resposta)).toBe(true)
+    expect(destino(resposta)).toBeNull()
   })
 
   it("CA-B27-05: telas públicas abrem sem sessão e sem rede", async () => {

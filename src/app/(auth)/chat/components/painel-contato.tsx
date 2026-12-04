@@ -161,7 +161,7 @@ interface PainelContatoProps {
   conversaId: string
   onFechar: () => void
   onConversaAtualizada: (id: string, updates: Partial<Conversa>) => void
-  /** Admin e gerente editam o cadastro na ficha; o atendente só vê. */
+  /** Edita o cadastro na ficha. Desde 02/12/2026 vale para todo cargo, no contato que a pessoa vê. */
   podeEditar?: boolean
 }
 
@@ -179,17 +179,14 @@ export function PainelContato({ conversa, conversaId, onFechar, onConversaAtuali
   const novaTag = campoDaTag.valor
   const [erroTag, setErroTag] = useState<string | null>(null)
 
-  /** Grava um campo do cadastro mandando os outros como estão (a action regrava todos). */
+  /**
+   * Grava só o campo mudado. Antes mandava todos, e o nome ia como o telefone quando
+   * o contato não tinha nome (02/12/2026).
+   */
   async function salvarCampo(campo: "tipo" | "cidade" | "uf" | "icp", novo: string | null): Promise<boolean> {
     if (!cadastro) return false
     const proximo = { ...cadastro, [campo]: novo }
-    const r = await atualizarDadosContato(cadastro.contactId, {
-      nome: nomeLocal ?? conversa.contato.telefone,
-      tipo: proximo.tipo,
-      cidade: proximo.cidade,
-      uf: proximo.uf,
-      icp: proximo.icp,
-    })
+    const r = await atualizarDadosContato(cadastro.contactId, { [campo]: novo })
     if (r.erro) return false
     setCadastro(proximo)
     return true

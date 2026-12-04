@@ -153,4 +153,36 @@ describe("B44-05 — Campanha sai uma vez só e não trava a fila", () => {
     expect(enviados).toEqual([])
     expect(tabelas.campaign_recipients[0]).toMatchObject({ status: "excluido", motivo: MOTIVO_CONTATO_APAGADO })
   })
+
+  it("relógio: a campanha agendada que venceu sai, e a que ainda não venceu continua agendada", async () => {
+    tabelas.campaigns.push(campanha("camp_vencida", "ws_a", { status: "agendada", agendada_para: "2026-10-27T10:00:00Z" }))
+    tabelas.campaigns.push(campanha("camp_futura", "ws_a", { status: "agendada", agendada_para: "2999-01-01T10:00:00Z" }))
+    for (const [id, camp, telefone] of [["r1", "camp_vencida", "5511990000001"], ["r2", "camp_futura", "5511990000002"]]) {
+      tabelas.campaign_recipients.push(destinatario(id, camp, "ws_a", telefone, `c-${id}`))
+      tabelas.contacts.push({ id: `c-${id}`, workspace_id: "ws_a", phone_number: telefone, excluido_em: null, atendente: null })
+    }
+
+    await processarCampanhasPendentes({ esperarLoteSair: true })
+
+    expect(enviados).toEqual(["5511990000001"])
+    expect(tabelas.campaigns.find((c) => c.id === "camp_futura")?.status).toBe("agendada")
+  })
+
+  it("relógio: não entrega outro lote da campanha que ainda tem mensagem na fila do número, e não segura as demais", async () => {
+    tabelas.campaigns.push(campanha("camp_na_fila", "ws_a", { created_at: "2026-10-27T08:00:00Z" }))
+    tabelas.campaigns.push(campanha("camp_livre", "ws_b", { created_at: "2026-10-27T09:00:00Z" }))
+    tabelas.campaign_recipients.push({ ...destinatario("r_fila", "camp_na_fila", "ws_a", "5511990000001", "c1"), status: "na_fila" })
+    tabelas.campaign_recipients.push(destinatario("r_pendente", "camp_na_fila", "ws_a", "5511990000002", "c2"))
+    tabelas.campaign_recipients.push(destinatario("r_livre", "camp_livre", "ws_b", "5511990000003", "c3"))
+    tabelas.contacts.push({ id: "c2", workspace_id: "ws_a", phone_number: "5511990000002", excluido_em: null, atendente: null })
+    tabelas.contacts.push({ id: "c3", workspace_id: "ws_b", phone_number: "5511990000003", excluido_em: null, atendente: null })
+
+    await processarCampanhasPendentes({ esperarLoteSair: true })
+    expect(enviados).toEqual(["5511990000003"])
+    expect(tabelas.campaign_recipients.find((r) => r.id === "r_pendente")?.status).toBe("pendente")
+
+    // Sem a opção (abrir a lista, enviar agora, retomar), continua como era
+    await processarCampanhasPendentes()
+    expect(enviados).toEqual(["5511990000003", "5511990000002"])
+  })
 })

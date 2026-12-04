@@ -12,6 +12,7 @@ import { motivoSemProvider, resolverProviderDaConversa, statusInicialDoEnvio } f
 import type { Mensagem, TipoMensagem, DirecaoMensagem, StatusMensagem } from "./tipos-mensagem"
 import type { Conversa } from "./tipos-conversa"
 import { listarConversas, TAMANHO_PAGINA_CONVERSAS } from "./conversas"
+import { atualizarDadosContato } from "@/app/(auth)/contatos/actions"
 
 /** Mesmo teto do painel: limite da requisição no Vercel, não do WhatsApp. */
 const LIMITE_ANEXO_BYTES = 4 * 1024 * 1024
@@ -872,18 +873,14 @@ export async function buscarInfoContato(conversaId: string): Promise<InfoContato
   return { dataPrimeiroContato, cadastro, compras: resumoDeCompras(compras ?? [], await fusoDaEmpresa()) }
 }
 
+/**
+ * O nome pela ficha do chat. 02/12/2026: passa pela mesma gravação do perfil do
+ * contato. Antes ia direto ao banco, e para o atendente a RLS recusava ("Erro ao
+ * salvar"); também não validava nem registrava a edição.
+ */
 export async function atualizarNomeContato(contactId: string, nome: string): Promise<void> {
-  const supabase = await createClient()
-
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error("Não autorizado")
-
-  const { error } = await supabase
-    .from("contacts")
-    .update({ name: nome })
-    .eq("id", contactId)
-
-  if (error) throw new Error(error.message)
+  const { erro } = await atualizarDadosContato(contactId, { nome })
+  if (erro) throw new Error(erro)
 }
 
 export async function marcarComoLidas(conversaId: string): Promise<void> {
@@ -988,19 +985,29 @@ export async function carregarMaisConversas(antesDe: string): Promise<Conversa[]
   })
 }
 
+/** Quantas mensagens a conversa carrega ao abrir: as mais recentes. */
+const MENSAGENS_POR_CONVERSA = 1000
+
 export async function buscarMensagens(conversaId: string): Promise<Mensagem[]> {
   const supabase = await createClient()
 
   const { data, error } = await supabase
     .from("messages")
-    .select("id, workspace_id, conversation_id, direction, type, content, status, status_error, reply_to_id, reply_preview_text, created_at, sent_from_phone, media_mime_type, media_filename, media_thumbnail_url, edited_at, deleted_at")
+    .select("id, workspace_id, conversation_id, direction, type, content, status, status_error, reply_to_id, reply_preview_text, created_at, sent_from_phone, media_mime_type, media_filename, media_thumbnail_url, media_caption, edited_at, deleted_at")
     .eq("conversation_id", conversaId)
-    .order("created_at", { ascending: true })
+    // Check-up 02/12: as mais novas primeiro, até o teto. O banco devolve no máximo
+    // 1.000 linhas por leitura; lendo das mais antigas, conversa longa abria sem as
+    // mensagens mais recentes. Agora o que fica de fora é o começo da conversa.
+    .order("created_at", { ascending: false })
+    .limit(MENSAGENS_POR_CONVERSA)
 
   if (error) throw new Error(error.message)
 
+  // A tela mostra da mais antiga para a mais nova
+  const emOrdem = [...(data ?? [])].reverse()
+
   // B49-01: as mídias vão com link assinado de 1 hora, só da própria empresa
-  const linhas = data && data.length > 0 ? await comLinksDosAnexos(createServiceClient(), data[0].workspace_id, data) : []
+  const linhas = emOrdem.length > 0 ? await comLinksDosAnexos(createServiceClient(), emOrdem[0].workspace_id, emOrdem) : []
 
   const fuso = await fusoDaEmpresa()
   return linhas.map((row) => {
@@ -1019,6 +1026,8 @@ export async function buscarMensagens(conversaId: string): Promise<Mensagem[]> {
       ...(row.media_mime_type ? { tipoDoArquivo: row.media_mime_type } : {}),
       ...(row.media_filename ? { nomeDoArquivo: row.media_filename } : {}),
       ...(row.media_thumbnail_url ? { miniatura: row.media_thumbnail_url } : {}),
+      // 02/12/2026: a legenda era gravada, mas a tela nunca a lia
+      ...(row.media_caption?.trim() ? { legenda: row.media_caption } : {}),
       // B23-05: marcas de edição e exclusão pelo contato (o canal direto já as gravava, B6-03)
       ...(row.edited_at ? { editada: true } : {}),
       ...(row.deleted_at ? { apagada: true } : {}),

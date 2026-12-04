@@ -151,7 +151,7 @@ describe("B40-01 — nicho sai das telas do contato", () => {
     fireEvent.change(campo, { target: { value: "Recife" } })
     fireEvent.keyDown(campo, { key: "Enter" })
     await waitFor(() => expect(screen.getByText("Recife")).toBeTruthy())
-    expect(atualizar).toHaveBeenCalledWith("c-1", { nome: "Marcelle", tipo: "lojista", cidade: "Recife", uf: "CE", icp: "primeira_vez" })
+    expect(atualizar).toHaveBeenCalledWith("c-1", { cidade: "Recife" })
   })
 
   it("CA-B40-06: should mostrar a tabela de contatos sem a coluna Nicho", () => {

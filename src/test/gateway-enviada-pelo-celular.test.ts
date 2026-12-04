@@ -223,6 +223,7 @@ describe("B25-02 — mensagem enviada pelo celular na conversa", () => {
       created_at: ENVIADA_EM,
       status: "enviado",
       sent_from_phone: true,
+      media_caption: null,
     })
   })
 

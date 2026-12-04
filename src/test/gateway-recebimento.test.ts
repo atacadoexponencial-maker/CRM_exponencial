@@ -440,7 +440,31 @@ describe("tempo real", () => {
       media_mime_type: null,
       media_filename: null,
       media_thumbnail_url: null,
+      // 02/12/2026: a legenda vai junto, para a tela aberta mostrá-la sem recarregar
+      media_caption: null,
     })
+  })
+})
+
+describe("tempo real com legenda (02/12/2026)", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it.each([
+    ["image", "segue o print com o pedido"],
+    ["video", "olha a saia"],
+    ["document", "nota fiscal do pedido"],
+  ])("%s com texto: a legenda vai gravada e transmitida para a tela aberta", async (tipo, legenda) => {
+    const { supabase, escritas } = supabaseFalso({ contato: { id: "c" }, conversaAberta: { id: "conversa-1", unread_count: 0 } })
+
+    await registrarMensagemRecebida({
+      supabase,
+      workspaceId: WORKSPACE,
+      evento: { ...TEXTO, type: tipo, text: legenda },
+      recebidoEm: RECEBIDO_EM,
+    })
+
+    expect(escritaDe(escritas, "messages", "insert")).toMatchObject({ media_caption: legenda })
+    expect(transmitirMensagem).toHaveBeenCalledWith(expect.objectContaining({ media_caption: legenda }))
   })
 })
 

@@ -26,7 +26,7 @@ import {
 } from "@/lib/whatsapp/gateway/ciclo-de-vida"
 import { aplicarEstadoDaInstancia } from "@/lib/whatsapp/eventos-de-operacao"
 import { pedirHistoricoDoCelular } from "@/lib/whatsapp/historico-do-celular"
-import { refletirEstadoNaCentral } from "@/lib/whatsapp/alertas-de-numero"
+import { refletirEstadoNaCentral, resolverAlertasDoNumeroRemovido } from "@/lib/whatsapp/alertas-de-numero"
 import {
   esquemaPerfilComercial,
   FOTO_PERFIL,
@@ -453,6 +453,9 @@ export async function operarNumeroCanalDireto(
     return { erro: "O gateway fez a operação, mas o CRM não conseguiu registrá-la. Tente de novo." }
   }
 
+  // Número removido não deixa alerta aberto na central.
+  if (removida) await resolverAlertasDoNumeroRemovido({ supabase: service, connectionId: conexaoId })
+
   revalidatePath("/configuracoes/whatsapp")
 
   return resultado.ok ? { estado: resultado.estado } : { estado: "removed" }
@@ -821,13 +824,19 @@ export async function removerConexaoWhatsApp(
   // B23-06: removida fica arquivada (como no canal direto), para as conversas e os
   // contatos continuarem ligados a ela, e deixa de reservar o número: qualquer empresa
   // pode conectá-lo (SUP-B23-18). Só o servidor altera conexão.
-  const { error } = await createServiceClient()
+  const service = createServiceClient()
+  const { data: removida, error } = await service
     .from("whatsapp_connections")
     .update({ status: "removed" })
     .eq("id", id)
     .eq("workspace_id", perfil.workspace_id)
+    .select("id")
+    .maybeSingle()
 
   if (error) return { erro: "Não foi possível remover o número. Tente novamente." }
+
+  // Número removido não deixa alerta aberto na central. Só o da própria empresa.
+  if (removida) await resolverAlertasDoNumeroRemovido({ supabase: service, connectionId: removida.id })
 
   revalidatePath("/configuracoes/whatsapp")
   return {}
