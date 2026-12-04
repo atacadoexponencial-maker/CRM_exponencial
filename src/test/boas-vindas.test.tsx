@@ -29,9 +29,15 @@ import { boasVindasPendente, enderecoDoVideoDeBoasVindas, marcarBoasVindas } fro
 
 type Sessao = Awaited<ReturnType<typeof sessaoAtual>>
 
-function logada(nome = "Ana Souza") {
+/** Cliente de mentira: só responde a leitura do nome da empresa. */
+function supabaseComEmpresa(nome: string | null) {
+  const consulta = { select: () => consulta, eq: () => consulta, maybeSingle: async () => ({ data: nome ? { name: nome } : null }) }
+  return { from: () => consulta }
+}
+
+function logada(nome = "Ana Souza", empresa: string | null = "Moda Atacado") {
   vi.mocked(sessaoAtual).mockResolvedValue({
-    supabase: {},
+    supabase: supabaseComEmpresa(empresa),
     user: { id: "u1" },
     perfil: { id: "u1", role: "admin", name: nome, workspace_id: "w1" },
   } as unknown as Sessao)
@@ -54,11 +60,18 @@ describe("Boas-vindas — tela", () => {
     logada()
     render(await BoasVindasPage())
     expect(screen.getByRole("heading", { name: "Boas-vindas, Ana!" })).toBeInTheDocument()
+    expect(screen.getByText("Moda Atacado")).toBeInTheDocument()
     const video = screen.getByLabelText("Vídeo de visão geral do CRM")
     expect(video).toHaveAttribute("src", enderecoDoVideoDeBoasVindas())
     expect(video.getAttribute("src")).toMatch(/\/storage\/v1\/object\/public\/boas-vindas\/visao-geral-crm\.mp4$/)
     expect(screen.getByRole("button", { name: "Começar a usar" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "central de ajuda" })).toHaveAttribute("href", "/ajuda")
+  })
+
+  it("should saudar sem o nome da empresa quando ele não vem", async () => {
+    logada("Ana Souza", null)
+    render(await BoasVindasPage())
+    expect(screen.getByText(/Sua conta está criada\./)).toBeInTheDocument()
   })
 
   it("should mandar para o login quem não está logado", async () => {
