@@ -101,6 +101,7 @@ Rotas existentes:
 - `/cadastro` — cadastro de empresa (cria workspace, admin e times padrão)
 - `/politica-de-privacidade` — página pública
 - `/termos-de-servico` — página pública
+- `/boas-vindas` — apresentação do CRM com o vídeo de visão geral; quem cria a empresa pelo convite passa por ela uma vez (exige login, fica fora do menu)
 - `/(auth)/dashboard` — dashboard de métricas (todos os papéis; atendente vê só as próprias)
 - `/(auth)/dashboard/performance` — performance por vendedor (Admin/Gerente)
 - `/(auth)/chat` — caixa de entrada + conversa WhatsApp (tempo real)
