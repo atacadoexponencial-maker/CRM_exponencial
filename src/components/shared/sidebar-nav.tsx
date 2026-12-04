@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   BarChart3,
   CalendarCheck,
+  CircleHelp,
   Contact,
   Kanban,
   LayoutDashboard,
@@ -47,6 +48,8 @@ interface ItemNav {
   papeis?: Papel[] // ausente = todos
   soPlataforma?: boolean // B51-01: só quem cuida da plataforma
   badge?: number
+  /** B64-03: abre em outra aba (a central de ajuda fica fora do CRM). */
+  novaAba?: boolean
 }
 
 interface SecaoNav {
@@ -122,6 +125,10 @@ function montarSecoes(atrasados: number, pedidosNovos: number): SecaoNav[] {
   ]
 }
 
+// B64-01: a central de ajuda fica no pé do menu, acima do usuário, para todos os papéis.
+// B64-03: ela é pública e fica fora do CRM; abre em outra aba para a pessoa não perder a tela em que está.
+const ITEM_AJUDA: ItemNav = { href: "/ajuda", label: "Central de ajuda", icone: CircleHelp, novaAba: true }
+
 function ItemLink({
   item,
   ativo,
@@ -138,6 +145,8 @@ function ItemLink({
   return (
     <Link
       href={item.href}
+      target={item.novaAba ? "_blank" : undefined}
+      rel={item.novaAba ? "noreferrer" : undefined}
       onClick={onNavegar}
       title={recolhido ? item.label : undefined}
       aria-label={recolhido ? item.label : undefined}
@@ -245,12 +254,13 @@ function ConteudoNav({
         })}
       </nav>
 
-      {/* B36-03: o usuário no pé do menu, com perfil, tema e sair. */}
-      {menuDoUsuario && (
-        <div className={cn("shrink-0 border-t border-sidebar-border", recolhido ? "flex justify-center py-3" : "px-3 py-3")}>
-          {menuDoUsuario}
+      {/* B36-03: o usuário no pé do menu, com perfil, tema e sair. B64-01: acima dele, a central de ajuda. */}
+      <div className={cn("flex shrink-0 flex-col gap-2 border-t border-sidebar-border", recolhido ? "items-center px-3 py-3" : "px-3 py-3")}>
+        <div className={cn(recolhido && "w-full")}>
+          <ItemLink item={ITEM_AJUDA} ativo={false} recolhido={recolhido} onNavegar={onNavegar} />
         </div>
-      )}
+        {menuDoUsuario}
+      </div>
     </div>
   )
 }
