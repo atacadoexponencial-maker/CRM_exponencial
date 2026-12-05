@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { TemaClaro } from "@/components/shared/tema-claro"
 import { LogoDaMarca } from "@/components/shared/logo-da-marca"
 import { sessaoAtual, LOGIN_SEM_PERFIL } from "@/lib/sessao"
-import { enderecoDoVideoDeBoasVindas } from "@/lib/boas-vindas"
+import { PLAYER_DE_BOAS_VINDAS } from "@/lib/boas-vindas"
 import { concluirBoasVindas } from "./actions"
 import { Confete } from "./confete"
 
@@ -56,12 +56,11 @@ export default async function BoasVindasPage() {
               aria-hidden
               className="absolute -inset-2 rounded-3xl bg-gradient-to-r from-chart-2/40 via-chart-3/40 to-chart-4/40 blur-2xl motion-safe:animate-pulse"
             />
-            <video
-              src={enderecoDoVideoDeBoasVindas()}
-              controls
-              playsInline
-              preload="metadata"
-              aria-label="Vídeo de visão geral do CRM"
+            <iframe
+              src={PLAYER_DE_BOAS_VINDAS}
+              title="Vídeo de visão geral do CRM"
+              allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture"
+              allowFullScreen
               className="relative block aspect-video w-full rounded-xl border bg-muted"
             />
           </div>

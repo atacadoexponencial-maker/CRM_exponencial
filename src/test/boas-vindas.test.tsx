@@ -25,7 +25,7 @@ vi.mock("@/lib/boas-vindas", async (original) => ({
 import BoasVindasPage from "@/app/boas-vindas/page"
 import { concluirBoasVindas } from "@/app/boas-vindas/actions"
 import { sessaoAtual } from "@/lib/sessao"
-import { boasVindasPendente, enderecoDoVideoDeBoasVindas, marcarBoasVindas } from "@/lib/boas-vindas"
+import { boasVindasPendente, marcarBoasVindas, PLAYER_DE_BOAS_VINDAS } from "@/lib/boas-vindas"
 
 type Sessao = Awaited<ReturnType<typeof sessaoAtual>>
 
@@ -61,9 +61,10 @@ describe("Boas-vindas — tela", () => {
     render(await BoasVindasPage())
     expect(screen.getByRole("heading", { name: "Boas-vindas, Ana!" })).toBeInTheDocument()
     expect(screen.getByText("Moda Atacado")).toBeInTheDocument()
-    const video = screen.getByLabelText("Vídeo de visão geral do CRM")
-    expect(video).toHaveAttribute("src", enderecoDoVideoDeBoasVindas())
-    expect(video.getAttribute("src")).toMatch(/\/storage\/v1\/object\/public\/boas-vindas\/visao-geral-crm\.mp4$/)
+    const video = screen.getByTitle("Vídeo de visão geral do CRM")
+    expect(video.tagName).toBe("IFRAME")
+    expect(video).toHaveAttribute("src", PLAYER_DE_BOAS_VINDAS)
+    expect(PLAYER_DE_BOAS_VINDAS).toMatch(/^https:\/\/player-[a-z0-9-]+\.tv\.pandavideo\.com\.br\/embed\/\?v=[0-9a-f-]{36}$/)
     expect(screen.getByRole("button", { name: "Começar a usar" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "central de ajuda" })).toHaveAttribute("href", "/ajuda")
   })

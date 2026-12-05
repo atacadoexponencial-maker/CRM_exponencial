@@ -9,9 +9,4 @@
 alter table public.profiles
   add column if not exists boas_vindas_pendente boolean not null default false;
 
--- Bucket PÚBLICO, só para o vídeo de apresentação (decisão da dona do produto em
--- 04/12/2026: é uma apresentação geral, sem dado de cliente). Só a chave de serviço
--- grava; sem política de listagem, como os outros buckets (20261006000006).
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('boas-vindas', 'boas-vindas', true, 52428800, array['video/mp4'])
-on conflict (id) do nothing;
+-- O vídeo fica na Panda Vídeos (player embutido); nada dele mora no banco.

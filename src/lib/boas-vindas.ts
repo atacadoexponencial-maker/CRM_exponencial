@@ -9,13 +9,13 @@ import { createServiceClient } from "@/integrations/supabase/service"
 
 export const ROTA_BOAS_VINDAS = "/boas-vindas"
 
-const BUCKET = "boas-vindas"
-const ARQUIVO_DO_VIDEO = "visao-geral-crm.mp4"
-
-/** Endereço público do vídeo no Storage do banco deste ambiente. */
-export function enderecoDoVideoDeBoasVindas(): string {
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${ARQUIVO_DO_VIDEO}`
-}
+/**
+ * Player do vídeo "Visão Geral CRM", hospedado na conta da empresa na Panda Vídeos
+ * (decisão de 05/12/2026). Para trocar o vídeo, troque este endereço pelo de
+ * incorporação (embed) do vídeo novo.
+ */
+export const PLAYER_DE_BOAS_VINDAS =
+  "https://player-vz-718ea161-967.tv.pandavideo.com.br/embed/?v=0765e589-98c9-4a6a-aaae-a3b5e6b97b81"
 
 /**
  * A pessoa ainda não passou pela tela? Lido com a sessão dela (o RLS mostra o próprio
