@@ -6,6 +6,7 @@ import { schema } from "./schema"
 import { chaveDoIp, ipDaRequisicao, limparTentativasAntigas, reservarTentativa } from "@/lib/limite-de-tentativas"
 import { passouNaConferenciaHumana } from "@/lib/conferencia-humana"
 import { conviteParaCadastro, hashDoCodigo } from "@/lib/convites"
+import { marcarBoasVindas } from "@/lib/boas-vindas"
 
 // B20-05: até 5 cadastros por hora por endereço de internet.
 const LIMITE_CADASTROS_POR_HORA = 5
@@ -71,6 +72,10 @@ export async function cadastrarEmpresa(dados: unknown): Promise<ResultadoCadastr
     await adminClient.auth.admin.deleteUser(userId)
     return { erro: cadastroError?.message === "convite_invalido" ? "convite_invalido" : "falha" }
   }
+
+  // Boas-vindas: quem cria a empresa pelo convite vê a tela de apresentação na primeira
+  // entrada. Se a marcação falhar, a conta vale do mesmo jeito; só não vê a tela.
+  await marcarBoasVindas(userId, true)
 
   // B28-06: a empresa nova não ganha mais as quatro sequências prontas (B10-08):
   // as sequências saíram, e a automação faz o que elas faziam.

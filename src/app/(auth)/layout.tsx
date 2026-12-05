@@ -1,4 +1,5 @@
 import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
 import { sessaoAtual } from "@/lib/sessao"
 import { SidebarNav } from "@/components/shared/sidebar-nav"
 import { COOKIE_MENU_RECOLHIDO } from "@/lib/preferencias-layout"
@@ -8,6 +9,7 @@ import { temaValido, type Tema } from "@/lib/tema"
 import { ProvedorDeFuso } from "@/components/shared/fuso-da-empresa"
 import { fusoDaEmpresa } from "@/lib/fuso-da-empresa"
 import { ehDaPlataforma } from "@/lib/plataforma"
+import { boasVindasPendente, ROTA_BOAS_VINDAS } from "@/lib/boas-vindas"
 
 async function dadosDoUsuario(): Promise<{
   papel: "admin" | "gerente" | "atendente"
@@ -17,13 +19,14 @@ async function dadosDoUsuario(): Promise<{
   pedidosNovos: number
   tema: Tema
   plataforma: boolean
+  boasVindas: boolean
 }> {
-  const fallback = { papel: "atendente" as const, nome: "", email: "", atrasados: 0, pedidosNovos: 0, tema: "claro" as const, plataforma: false }
+  const fallback = { papel: "atendente" as const, nome: "", email: "", atrasados: 0, pedidosNovos: 0, tema: "claro" as const, plataforma: false, boasVindas: false }
   try {
     const { supabase, user, perfil } = await sessaoAtual()
     if (!user) return fallback
 
-    const [{ count }, { count: novos }, plataforma] = await Promise.all([
+    const [{ count }, { count: novos }, plataforma, boasVindas] = await Promise.all([
       supabase
         .from("reminders")
         .select("id", { count: "exact", head: true })
@@ -34,6 +37,8 @@ async function dadosDoUsuario(): Promise<{
       supabase.from("catalog_orders").select("id", { count: "exact", head: true }).eq("status", "novo"),
       // B51-01: quem cuida da plataforma vê "Convites" no menu
       ehDaPlataforma(user.id),
+      // Quem acabou de criar a empresa pelo convite passa antes pela tela de boas-vindas
+      boasVindasPendente(supabase, user.id),
     ])
 
     return {
@@ -44,6 +49,7 @@ async function dadosDoUsuario(): Promise<{
       pedidosNovos: novos ?? 0,
       tema: temaValido(perfil?.tema),
       plataforma,
+      boasVindas,
     }
   } catch {
     return fallback
@@ -51,7 +57,9 @@ async function dadosDoUsuario(): Promise<{
 }
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  const [{ papel, nome, email, atrasados, pedidosNovos, tema, plataforma }, cookieStore, fuso] = await Promise.all([dadosDoUsuario(), cookies(), fusoDaEmpresa()])
+  const [{ papel, nome, email, atrasados, pedidosNovos, tema, plataforma, boasVindas }, cookieStore, fuso] = await Promise.all([dadosDoUsuario(), cookies(), fusoDaEmpresa()])
+  // Fora do try de dadosDoUsuario: o redirect do Next é um erro lançado.
+  if (boasVindas) redirect(ROTA_BOAS_VINDAS)
   const menuRecolhido = cookieStore.get(COOKIE_MENU_RECOLHIDO)?.value === "1"
 
   return (
