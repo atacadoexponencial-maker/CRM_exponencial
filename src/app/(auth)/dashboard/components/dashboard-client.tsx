@@ -7,7 +7,7 @@
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { Loader2 } from "lucide-react"
-import { buscarPainelDashboard } from "../actions"
+import { buscarPainelDashboard, listarEsperandoResposta } from "../actions"
 import type { ConversaEsperando, PainelDashboard, TarefaDeHoje } from "../actions"
 import { FiltrosDashboard, type FiltrosState } from "./filtros-dashboard"
 import { SecoesMetricas } from "./secoes-metricas"
@@ -31,7 +31,7 @@ interface DashboardClientProps {
   campos?: CampoParaFiltro[]
 }
 
-export function DashboardClient({ painelInicial, atendentes, papel, cabecalho, paraHoje, esperando, campos = [] }: DashboardClientProps) {
+export function DashboardClient({ painelInicial, atendentes, papel, cabecalho, paraHoje, esperando: esperandoInicial, campos = [] }: DashboardClientProps) {
   const fuso = useFuso()
   const [painel, setPainel] = useState<PainelDashboard>(painelInicial)
   const [filtros, setFiltros] = useState<FiltrosState>({
@@ -40,6 +40,8 @@ export function DashboardClient({ painelInicial, atendentes, papel, cabecalho, p
     fim: "",
     atendenteId: "",
   })
+  // "Esperando resposta" é sempre de agora, mas segue o atendente escolhido no filtro.
+  const [esperando, setEsperando] = useState(esperandoInicial)
   const [erro, setErro] = useState(false)
   // B38-07: o filtro por campo só vale completo (campo e valor)
   const [campo, setCampo] = useState<FiltroPorCampo | null>(null)
@@ -49,20 +51,28 @@ export function DashboardClient({ painelInicial, atendentes, papel, cabecalho, p
   const { metricas, variacoes } = painel
 
   function aplicarFiltros(novos: FiltrosState, novoCampo = campo) {
+    const trocouAtendente = novos.atendenteId !== filtros.atendenteId
     setFiltros(novos)
     // Personalizado sem nenhuma data ainda não tem o que buscar. Com uma só, o servidor
     // completa: só a final vale os 30 dias até ela (QA M17); só a inicial vai até hoje.
-    if (novos.periodo === "custom" && !novos.inicio && !novos.fim) return
+    if (novos.periodo === "custom" && !novos.inicio && !novos.fim) {
+      if (trocouAtendente) startTransition(async () => setEsperando(await listarEsperandoResposta(novos.atendenteId || null)))
+      return
+    }
     setErro(false)
     startTransition(async () => {
       try {
-        const resultado = await buscarPainelDashboard({
-          periodo: novos.periodo,
-          inicio: novos.inicio || undefined,
-          fim: novos.fim || undefined,
-          atendenteId: novos.atendenteId || null,
-          ...(filtroPorCampoCompleto(novoCampo) ? { campo: novoCampo } : {}),
-        })
+        const [resultado, novoEsperando] = await Promise.all([
+          buscarPainelDashboard({
+            periodo: novos.periodo,
+            inicio: novos.inicio || undefined,
+            fim: novos.fim || undefined,
+            atendenteId: novos.atendenteId || null,
+            ...(filtroPorCampoCompleto(novoCampo) ? { campo: novoCampo } : {}),
+          }),
+          trocouAtendente ? listarEsperandoResposta(novos.atendenteId || null) : null,
+        ])
+        if (novoEsperando) setEsperando(novoEsperando)
         if (resultado) setPainel(resultado)
         else setErro(true)
       } catch {

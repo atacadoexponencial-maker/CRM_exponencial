@@ -151,4 +151,20 @@ describe("B36-04 — Blocos novos do Dashboard", { timeout: 60_000 }, () => {
     const { conversas: lista } = await listarEsperandoResposta()
     expect(lista.map((c) => c.contatoNome)).toEqual(["Moda Sol", "Bella Kids"])
   })
+
+  it("should mostrar ao Admin só as conversas do atendente escolhido no filtro, e todas sem filtro", async () => {
+    entrarComo(adminId)
+    const daAna = await listarEsperandoResposta(anaId)
+    expect(daAna.conversas.map((c) => c.contatoNome)).toEqual(["Moda Sol", "Bella Kids"])
+    expect(daAna.total).toBe(2)
+    const doCaio = await listarEsperandoResposta(caioId)
+    expect(doCaio.conversas.map((c) => c.contatoNome)).toEqual(["Rosa Caio"])
+    expect((await listarEsperandoResposta(null)).conversas.map((c) => c.contatoNome)).toEqual(["Moda Sol", "Rosa Caio", "Bella Kids"])
+  })
+
+  it("should ignorar o filtro de atendente quando quem pede é um Atendente", async () => {
+    entrarComo(anaId)
+    const { conversas: lista } = await listarEsperandoResposta(caioId)
+    expect(lista.map((c) => c.contatoNome)).toEqual(["Moda Sol", "Bella Kids"])
+  })
 })

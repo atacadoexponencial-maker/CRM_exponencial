@@ -210,17 +210,42 @@ export type ConversaEsperando = {
   funil: "entrada" | "recompra" | null
 }
 
+/** Quantas conversas o bloco conta no máximo; a tela mostra as 5 mais antigas. */
+const LIMITE_ESPERANDO = 50
+/** O teto da função do banco. Com atendente escolhido, a busca vai até ele antes de filtrar. */
+const TETO_ESPERANDO = 200
+
 /**
  * "Esperando resposta": conversas abertas em que o cliente mandou a última
  * mensagem. A permissão é a do Chat (a função do banco roda com a de quem chama).
+ *
+ * Com um atendente escolhido no filtro do Dashboard (Admin e Gerente), ficam só as
+ * conversas atribuídas a ele. O Atendente vê sempre as dele: o filtro não vale para ele.
  */
-export async function listarEsperandoResposta(): Promise<{ conversas: ConversaEsperando[]; total: number }> {
-  const { supabase, user } = await sessaoAtual()
+export async function listarEsperandoResposta(atendenteId?: string | null): Promise<{ conversas: ConversaEsperando[]; total: number }> {
+  const { supabase, user, perfil } = await sessaoAtual()
   if (!user) return { conversas: [], total: 0 }
 
+  const doAtendente = perfil && perfil.role !== "atendente" ? (atendenteId ?? null) : null
+
   type Linha = { conversa_id: string; contato_nome: string | null; telefone: string | null; trecho: string | null; tipo: string | null; desde: string; funil: string | null }
-  const { data } = await supabase.rpc("conversas_esperando_resposta", { p_limite: 50 })
-  const linhas = (data ?? []) as Linha[]
+  const { data } = await supabase.rpc("conversas_esperando_resposta", { p_limite: doAtendente ? TETO_ESPERANDO : LIMITE_ESPERANDO })
+  let linhas = (data ?? []) as Linha[]
+
+  if (doAtendente && linhas.length > 0) {
+    // Em lotes, para a lista de ids caber no endereço da consulta.
+    const atribuidas = new Set<string>()
+    for (let i = 0; i < linhas.length; i += 100) {
+      const { data: lote } = await supabase
+        .from("conversations")
+        .select("id")
+        .eq("assigned_to", doAtendente)
+        .in("id", linhas.slice(i, i + 100).map((l) => l.conversa_id))
+      for (const c of lote ?? []) atribuidas.add(c.id)
+    }
+    linhas = linhas.filter((l) => atribuidas.has(l.conversa_id)).slice(0, LIMITE_ESPERANDO)
+  }
+
   return {
     total: linhas.length,
     conversas: linhas.slice(0, 5).map((l) => ({
