@@ -322,11 +322,6 @@ export const ARTIGOS_DE_AJUDA: ArtigoDeAjuda[] = [
       {
         texto:
           "O CRM mostra o QR Code na tela “Leia o código no aparelho”.",
-        print: {
-          arquivo: "conectar-qr-code-3.png",
-          descricao: "A tela “Leia o código no aparelho”, com o QR Code, o tempo que falta para expirar e os passos “No celular”.",
-          legenda: "O QR Code e os passos no celular.",
-        },
       },
       {
         texto:
