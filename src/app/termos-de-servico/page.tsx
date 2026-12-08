@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { TemaClaro } from "@/components/shared/tema-claro"
 
 export const metadata: Metadata = {
-  title: "Termos de Serviço — crmatacado exp",
+  title: "Termos de Serviço",
   description: "Termos de serviço do crmatacado exp, desenvolvido e operado pela SETE ADS 2 LTDA.",
 }
 
