@@ -16,30 +16,13 @@ import { lerNomesDosFunis } from "@/lib/funis"
 import { passarContatosPara } from "@/lib/carteira"
 import { buscarConfigAlertas } from "@/app/(auth)/alertas/actions"
 import { limiteDeParado } from "@/lib/card-parado"
+import { calcularTempoNaEtapa } from "@/lib/tempo-na-etapa"
 
 // QA M4 (06/10): o histórico do painel mostrava "sondagem → catalogo_enviado".
 const ROTULO_DA_ETAPA: Record<string, string> = Object.fromEntries(
   [...ETAPAS_ENTRADA, ...ETAPAS_RECOMPRA].map((e) => [e.id, e.label])
 )
 const rotuloDaEtapa = (etapa: string | null | undefined) => (etapa ? (ROTULO_DA_ETAPA[etapa] ?? etapa) : "")
-
-function calcularTempoNaEtapa(etapaChangedAt: string): string {
-  const agora = new Date()
-  const mudou = new Date(etapaChangedAt)
-  const diffMs = agora.getTime() - mudou.getTime()
-  // O relógio do banco pode estar milissegundos à frente do servidor; card recém-criado é "Hoje", nunca "-1 dias".
-  const diffDias = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)))
-
-  if (diffDias === 0) return "Hoje"
-  if (diffDias === 1) return "1 dia"
-  if (diffDias < 7) return `${diffDias} dias`
-  const semanas = Math.floor(diffDias / 7)
-  if (semanas === 1) return "1 semana"
-  if (semanas < 4) return `${semanas} semanas`
-  const meses = Math.floor(diffDias / 30)
-  if (meses === 1) return "1 mês"
-  return `${meses} meses`
-}
 
 // B10-05: um funil com mais de 500 cards mostra só os movimentados por último.
 const LIMITE_CARDS = 500

@@ -26,6 +26,7 @@ import {
 import { SeloPerfilRfv } from "@/components/shared/selo-perfil-rfv"
 import { formatarValor, type CampoDaEmpresa } from "@/lib/campos-personalizados"
 import { CLASSE_DA_PAGINA } from "@/lib/pagina"
+import { formatarWhatsapp } from "../../catalogo/components/lista-pedidos"
 
 const CLASSIFICACOES: { label: string; valor: ClassificacaoContato | "todas" }[] = [
   { label: "Todas", valor: "todas" },
@@ -524,7 +525,7 @@ export function ListaContatos({
                   className="border-b last:border-0 hover:bg-muted/30 transition-colors cursor-pointer"
                 >
                   <td className="px-4 py-3 font-medium min-w-40 max-w-64 break-words">{contato.nome}</td>
-                  {ve("whatsapp") && <td className="numero px-4 py-3 text-muted-foreground">{contato.telefone}</td>}
+                  {ve("whatsapp") && <td className="numero whitespace-nowrap px-4 py-3 text-muted-foreground">{formatarWhatsapp(contato.telefone.replace(/\D/g, ""))}</td>}
                   {ve("classificacao") && (
                     <td className="px-4 py-3">
                       <span className={cn(

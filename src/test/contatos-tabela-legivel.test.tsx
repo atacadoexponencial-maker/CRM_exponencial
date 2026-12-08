@@ -53,6 +53,22 @@ describe("B48-11 — tabela de Contatos legível e filtros recolhidos", () => {
     expect(container.querySelector("table")!.parentElement!.className).toContain("overflow-x-auto")
   })
 
+  it("should mostrar o WhatsApp formatado como na ficha, e o número de outro formato como está gravado", () => {
+    render(
+      <ListaContatos
+        contatos={[CONTATO, { ...CONTATO, id: "c-2", nome: "Loja de Fora", telefone: "351912345678" }]}
+        total={2}
+        atendentes={[]}
+        etiquetas={[]}
+        filtrosSalvos={[]}
+        papel="admin"
+      />
+    )
+    expect(screen.getByText("(11) 90000-0001", { selector: "td" })).toBeTruthy()
+    expect(screen.queryByText("5511900000001")).toBeNull()
+    expect(screen.getByText("351912345678", { selector: "td" })).toBeTruthy()
+  })
+
   it("CA-B48-27: à vista, a busca, os salvos e a classificação; tipo e atendente atrás de 'Mais filtros', que conta os ligados", () => {
     renderizar()
     expect(screen.getByRole("button", { name: "Lojistas" })).toBeTruthy()
