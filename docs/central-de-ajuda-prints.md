@@ -49,7 +49,6 @@ mesma lista.
 | `conectar-api-oficial-2.png` | Como conectar o número pela API Oficial da Meta | 4 | A tela “Antes de conectar”, com a lista do que muda no celular e o botão “Entendi, abrir a janela da Meta”. |
 | `conectar-qr-code-1.png` | Como conectar o número pelo Canal direto (QR Code) | 2 | A tela “Conectar um número” com o cartão “Canal direto (QR Code)” escolhido e o aviso de risco logo abaixo. |
 | `conectar-qr-code-2.png` | Como conectar o número pelo Canal direto (QR Code) | 3 | A janela do termo de responsabilidade do Canal direto, com a caixa “Eu li e entendi” e o botão “Aceitar e continuar”. |
-| `conectar-qr-code-3.png` | Como conectar o número pelo Canal direto (QR Code) | 4 | A tela “Leia o código no aparelho”, com o QR Code, o tempo que falta para expirar e os passos “No celular”. |
 | `cuidar-do-numero-1.png` | Desconectar, reconectar ou remover um número | 1 | A lista “Números conectados”, com o cartão de um número do Canal direto, o selo “Conectado” e os botões “Desconectar”, “Encerrar no aparelho” e “Remover”. |
 | `responder-conversa-1.png` | Como responder uma conversa | 2 | A tela do Chat, com a caixa de entrada à esquerda e uma conversa aberta à direita. |
 | `responder-conversa-2.png` | Como responder uma conversa | 3 | A parte de baixo da conversa, com uma resposta digitada no campo “Digite uma mensagem...”. |
