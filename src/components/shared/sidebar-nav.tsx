@@ -37,6 +37,8 @@ import { cn } from "@/lib/utils"
 import { COOKIE_MENU_RECOLHIDO, gravarPreferencia } from "@/lib/preferencias-layout"
 import { MenuDoUsuario } from "./menu-do-usuario"
 import { LogoDaMarca } from "./logo-da-marca"
+import { useAvisos } from "./avisos-em-tempo-real"
+import { SinoDeNotificacoes } from "./sino-de-notificacoes"
 import type { Tema } from "@/lib/tema"
 
 type Papel = "admin" | "gerente" | "atendente"
@@ -71,14 +73,15 @@ interface SidebarNavProps {
   plataforma?: boolean
 }
 
-function montarSecoes(atrasados: number, pedidosNovos: number): SecaoNav[] {
+function montarSecoes(atrasados: number, pedidosNovos: number, naoLidasChat: number): SecaoNav[] {
   return [
     {
       titulo: null,
       itens: [
         { href: "/dashboard", label: "Dashboard", icone: LayoutDashboard },
         { href: "/pipeline", label: "Pipeline", icone: Kanban },
-        { href: "/chat", label: "Chat", icone: MessageSquare },
+        // B65-01: conversas com mensagem não lida; muda na hora, em qualquer tela
+        { href: "/chat", label: "Chat", icone: MessageSquare, badge: naoLidasChat },
         { href: "/contatos", label: "Contatos", icone: Contact },
         { href: "/catalogo", label: "Catálogo", icone: Store, papeis: ["admin", "gerente"] },
         // Atendente vê só os pedidos do catálogo; os outros papéis veem o catálogo e os pedidos.
@@ -192,7 +195,8 @@ function ConteudoNav({
   onNavegar?: () => void
   menuDoUsuario?: React.ReactNode
 }) {
-  const secoes = montarSecoes(atrasados, pedidosNovos)
+  const { naoLidasChat } = useAvisos()
+  const secoes = montarSecoes(atrasados, pedidosNovos, naoLidasChat)
 
   function visivel(item: ItemNav) {
     if (item.soPlataforma) return plataforma
@@ -211,7 +215,7 @@ function ConteudoNav({
   return (
     <div className="flex h-full flex-col">
       {/* Marca */}
-      <div className={cn("flex items-center h-16 shrink-0", recolhido ? "justify-center" : "px-4 gap-2")}>
+      <div className={cn("flex items-center shrink-0", recolhido ? "flex-col justify-center gap-1 py-3" : "h-16 px-4 gap-2")}>
         {!recolhido && (
           <Link
             href="/dashboard"
@@ -221,6 +225,8 @@ function ConteudoNav({
             <LogoDaMarca className="h-8" />
           </Link>
         )}
+        {/* B65-02: o sino fica no alto do menu do computador; no celular, na barra de cima */}
+        {onAlternar && !recolhido && <SinoDeNotificacoes />}
         {onAlternar && (
           <button
             type="button"
@@ -232,6 +238,7 @@ function ConteudoNav({
             {recolhido ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           </button>
         )}
+        {onAlternar && recolhido && <SinoDeNotificacoes />}
       </div>
 
       {/* Seções */}
@@ -297,6 +304,7 @@ export function SidebarNav({ recolhidoInicial = false, ...props }: SidebarNavPro
           <LogoDaMarca className="h-8" />
         </span>
         <span className="flex items-center gap-2">
+        <SinoDeNotificacoes className="h-8 w-8" />
         <MenuDoUsuario nome={props.nomeUsuario} email={props.email ?? ""} tema={props.tema} />
         <button
           type="button"

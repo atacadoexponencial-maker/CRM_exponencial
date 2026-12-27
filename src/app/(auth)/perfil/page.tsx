@@ -3,14 +3,18 @@ import { Button } from "@/components/ui/button"
 import { sessaoAtual } from "@/lib/sessao"
 import { FormPerfil } from "./form-perfil"
 import { FormAlterarSenha } from "./form-alterar-senha"
+import { ChaveDoSom } from "./chave-do-som"
+import { somDasNotificacoesDe } from "@/lib/notificacoes"
 import { realizarLogout } from "./actions"
 import { CLASSE_DA_PAGINA } from "@/lib/pagina"
 
 export const metadata = { title: "Meu perfil" }
 
 export default async function PerfilPage({ searchParams }: { searchParams: Promise<{ motivo?: string }> }) {
-  const { user, perfil } = await sessaoAtual()
+  const { supabase, user, perfil } = await sessaoAtual()
   if (!user) redirect("/login")
+  // B65-06: ligado enquanto a pessoa não desligar
+  const somLigado = await somDasNotificacoesDe(supabase, user.id).catch(() => true)
   const { motivo } = await searchParams
 
   return (
@@ -26,6 +30,11 @@ export default async function PerfilPage({ searchParams }: { searchParams: Promi
         <section>
           <h2 className="text-[15px] font-semibold mb-4 border-t pt-5">Dados do perfil</h2>
           <FormPerfil nome={perfil?.name ?? ""} email={user.email ?? ""} />
+        </section>
+
+        <section>
+          <h2 className="text-[15px] font-semibold mb-4 border-t pt-5">Notificações</h2>
+          <ChaveDoSom ligadoInicial={somLigado} />
         </section>
 
         <section>

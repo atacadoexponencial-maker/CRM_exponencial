@@ -1,6 +1,7 @@
 import { after, NextRequest, NextResponse } from "next/server"
 import { seguirEsperasVencidas } from "@/lib/automacoes/esperas"
 import { processarCampanhasPendentes } from "@/lib/campanhas"
+import { avisarLembretesVencidos } from "@/lib/notificacoes/lembretes"
 import { assinaturaHmacValida } from "@/lib/webhooks/assinatura"
 
 // B28-02: relógio das automações. Segue as esperas de tempo vencidas do bloco
@@ -16,6 +17,8 @@ import { assinaturaHmacValida } from "@/lib/webhooks/assinatura"
 // em andamento (antes, só o cron diário ou alguém abrindo a lista fazia isso). Roda
 // depois da resposta, para o gateway não esperar pelo envio; a reserva de cada
 // destinatário (B44-05) impede que duas chamadas mandem a mesma mensagem.
+//
+// B65-05: o mesmo relógio avisa, no sino, o lembrete da Agenda que venceu.
 
 const HEADER_ASSINATURA = "x-gateway-signature-256"
 
@@ -29,6 +32,8 @@ export async function POST(request: NextRequest) {
   }
 
   after(() => processarCampanhasPendentes({ esperarLoteSair: true }).catch(() => {}))
+  // B65-05: o lembrete da Agenda que venceu avisa o sino do dono. Também depois da resposta.
+  after(() => avisarLembretesVencidos().catch(() => {}))
 
   try {
     const seguidas = await seguirEsperasVencidas()

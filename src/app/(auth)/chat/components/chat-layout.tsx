@@ -5,6 +5,7 @@ import { Loader2, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { createClient } from "@/integrations/supabase/client"
 import { formatarHoraDoDia } from "@/lib/datas"
 import { useFuso } from "@/components/shared/fuso-da-empresa"
+import { useAvisos } from "@/components/shared/avisos-em-tempo-real"
 import { FiltrosCaixa } from "./filtros-caixa"
 import { PainelConversa } from "./painel-conversa"
 import { PainelContato } from "./painel-contato"
@@ -52,6 +53,12 @@ export function ChatLayout({ conversas, temMaisConversas = false, papel, alcance
   const [temMais, setTemMais] = useState(temMaisConversas)
   const [carregandoMais, setCarregandoMais] = useState(false)
   const [conversaAtivaId, setConversaAtivaId] = useState<string | null>(null)
+  // B65-06: o toque de mensagem nova não toca para a conversa que está aberta aqui
+  const { definirConversaAberta } = useAvisos()
+  useEffect(() => {
+    definirConversaAberta(conversaAtivaId)
+    return () => definirConversaAberta(null)
+  }, [conversaAtivaId, definirConversaAberta])
   const [mensagensLocais, setMensagensLocais] = useState<Record<string, Mensagem[]>>({})
   // B26-01: status que chegou antes de a mensagem enviada trocar o id provisório
   // pelo real. Guarda poucos: o UPDATE vem da empresa toda, e o que não está na

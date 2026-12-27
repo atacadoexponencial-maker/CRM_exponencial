@@ -13,6 +13,7 @@
 
 import type { createServiceClient } from "@/integrations/supabase/service"
 import { TEXTO_DO_MOTIVO } from "./gateway/estado"
+import { avisarProblemaNoNumero } from "@/lib/notificacoes/numero"
 
 type ServiceClient = ReturnType<typeof createServiceClient>
 
@@ -167,24 +168,27 @@ export async function refletirEstadoNaCentral({
 }): Promise<void> {
   if (estado === "banned") {
     await resolverAlertaDeNumero({ supabase, connectionId, tipos: [TIPO_ALERTA_DESCONECTADO] })
-    await abrirAlertaDeNumero({
+    const { aberto } = await abrirAlertaDeNumero({
       supabase,
       workspaceId,
       connectionId,
       tipo: TIPO_ALERTA_BANIDO,
       motivo: motivo ?? null,
     })
+    // B65-04: o alerta que acabou de nascer avisa o sino da gestão; o repetido, não
+    if (aberto) await avisarProblemaNoNumero(supabase, { workspaceId, connectionId, tipo: TIPO_ALERTA_BANIDO })
     return
   }
 
   if (estado === "disconnected") {
-    await abrirAlertaDeNumero({
+    const { aberto } = await abrirAlertaDeNumero({
       supabase,
       workspaceId,
       connectionId,
       tipo: TIPO_ALERTA_DESCONECTADO,
       motivo: motivo ?? null,
     })
+    if (aberto) await avisarProblemaNoNumero(supabase, { workspaceId, connectionId, tipo: TIPO_ALERTA_DESCONECTADO })
     return
   }
 

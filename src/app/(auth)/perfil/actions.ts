@@ -5,6 +5,7 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { createClient } from "@/integrations/supabase/server"
 import { COOKIE_TEMA, OPCOES_COOKIE_TEMA, type Tema } from "@/lib/tema"
+import { gravarSomDasNotificacoes } from "@/lib/notificacoes"
 
 export async function editarNomePerfil(
   nome: string
@@ -71,6 +72,25 @@ export async function trocarTema(tema: Tema): Promise<{ erro?: string }> {
   if (error) return { erro: "Não foi possível trocar o tema. Tente novamente." }
 
   ;(await cookies()).set(COOKIE_TEMA, tema, OPCOES_COOKIE_TEMA)
+  return {}
+}
+
+/**
+ * B65-06: liga ou desliga o som dos avisos (mensagem de cliente e sino). Fica no perfil,
+ * então vale em qualquer aparelho em que a pessoa entrar.
+ */
+export async function trocarSomDasNotificacoes(ligado: boolean): Promise<{ erro?: string }> {
+  if (typeof ligado !== "boolean") return { erro: "Escolha inválida." }
+
+  const ssrClient = await createClient()
+  const { data: { user } } = await ssrClient.auth.getUser()
+  if (!user) return { erro: "Não autorizado" }
+
+  const gravou = await gravarSomDasNotificacoes(ssrClient, user.id, ligado)
+  if (!gravou) return { erro: "Não foi possível salvar. Tente novamente." }
+
+  // O menu de todas as telas lê a escolha: passa a valer sem recarregar a página
+  revalidatePath("/", "layout")
   return {}
 }
 
