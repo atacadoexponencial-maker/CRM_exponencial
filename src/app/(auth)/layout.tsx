@@ -10,6 +10,9 @@ import { ProvedorDeFuso } from "@/components/shared/fuso-da-empresa"
 import { fusoDaEmpresa } from "@/lib/fuso-da-empresa"
 import { ehDaPlataforma } from "@/lib/plataforma"
 import { boasVindasPendente, ROTA_BOAS_VINDAS } from "@/lib/boas-vindas"
+import { ProvedorDeAvisos } from "@/components/shared/avisos-em-tempo-real"
+import { alcanceDaSessao, type Alcance } from "@/lib/alcance"
+import { contarConversasNaoLidas } from "@/lib/avisos/nao-lidas"
 
 async function dadosDoUsuario(): Promise<{
   papel: "admin" | "gerente" | "atendente"
@@ -20,13 +23,19 @@ async function dadosDoUsuario(): Promise<{
   tema: Tema
   plataforma: boolean
   boasVindas: boolean
+  /** B65-01: quem é a pessoa e o que ela vê, para os avisos que chegam na hora. */
+  userId: string
+  workspaceId: string
+  alcance: Alcance
+  naoLidasChat: number
 }> {
-  const fallback = { papel: "atendente" as const, nome: "", email: "", atrasados: 0, pedidosNovos: 0, tema: "claro" as const, plataforma: false, boasVindas: false }
+  const fallback = { papel: "atendente" as const, nome: "", email: "", atrasados: 0, pedidosNovos: 0, tema: "claro" as const, plataforma: false, boasVindas: false, userId: "", workspaceId: "", alcance: "atribuidos" as const, naoLidasChat: 0 }
   try {
     const { supabase, user, perfil } = await sessaoAtual()
     if (!user) return fallback
 
-    const [{ count }, { count: novos }, plataforma, boasVindas] = await Promise.all([
+    const alcance = await alcanceDaSessao(supabase)
+    const [{ count }, { count: novos }, plataforma, boasVindas, naoLidasChat] = await Promise.all([
       supabase
         .from("reminders")
         .select("id", { count: "exact", head: true })
@@ -39,6 +48,10 @@ async function dadosDoUsuario(): Promise<{
       ehDaPlataforma(user.id),
       // Quem acabou de criar a empresa pelo convite passa antes pela tela de boas-vindas
       boasVindasPendente(supabase, user.id),
+      // B65-01: conversas com mensagem não lida, das que a pessoa vê
+      perfil?.workspace_id
+        ? contarConversasNaoLidas(supabase, { workspaceId: perfil.workspace_id, alcance, userId: user.id })
+        : 0,
     ])
 
     return {
@@ -50,6 +63,10 @@ async function dadosDoUsuario(): Promise<{
       tema: temaValido(perfil?.tema),
       plataforma,
       boasVindas,
+      userId: user.id,
+      workspaceId: perfil?.workspace_id ?? "",
+      alcance,
+      naoLidasChat,
     }
   } catch {
     return fallback
@@ -57,13 +74,14 @@ async function dadosDoUsuario(): Promise<{
 }
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  const [{ papel, nome, email, atrasados, pedidosNovos, tema, plataforma, boasVindas }, cookieStore, fuso] = await Promise.all([dadosDoUsuario(), cookies(), fusoDaEmpresa()])
+  const [{ papel, nome, email, atrasados, pedidosNovos, tema, plataforma, boasVindas, userId, workspaceId, alcance, naoLidasChat }, cookieStore, fuso] = await Promise.all([dadosDoUsuario(), cookies(), fusoDaEmpresa()])
   // Fora do try de dadosDoUsuario: o redirect do Next é um erro lançado.
   if (boasVindas) redirect(ROTA_BOAS_VINDAS)
   const menuRecolhido = cookieStore.get(COOKIE_MENU_RECOLHIDO)?.value === "1"
 
   return (
     <ProvedorDeFuso fuso={fuso}>
+      <ProvedorDeAvisos workspaceId={workspaceId} userId={userId} alcance={alcance} naoLidasIniciais={naoLidasChat}>
       <div className="h-screen overflow-hidden flex flex-col lg:flex-row">
         <SincronizarTema tema={tema} />
         <AvisosNaTela />
@@ -76,6 +94,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           </main>
         </div>
       </div>
+      </ProvedorDeAvisos>
     </ProvedorDeFuso>
   )
 }

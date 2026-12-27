@@ -37,6 +37,7 @@ import { cn } from "@/lib/utils"
 import { COOKIE_MENU_RECOLHIDO, gravarPreferencia } from "@/lib/preferencias-layout"
 import { MenuDoUsuario } from "./menu-do-usuario"
 import { LogoDaMarca } from "./logo-da-marca"
+import { useAvisos } from "./avisos-em-tempo-real"
 import type { Tema } from "@/lib/tema"
 
 type Papel = "admin" | "gerente" | "atendente"
@@ -71,14 +72,15 @@ interface SidebarNavProps {
   plataforma?: boolean
 }
 
-function montarSecoes(atrasados: number, pedidosNovos: number): SecaoNav[] {
+function montarSecoes(atrasados: number, pedidosNovos: number, naoLidasChat: number): SecaoNav[] {
   return [
     {
       titulo: null,
       itens: [
         { href: "/dashboard", label: "Dashboard", icone: LayoutDashboard },
         { href: "/pipeline", label: "Pipeline", icone: Kanban },
-        { href: "/chat", label: "Chat", icone: MessageSquare },
+        // B65-01: conversas com mensagem não lida; muda na hora, em qualquer tela
+        { href: "/chat", label: "Chat", icone: MessageSquare, badge: naoLidasChat },
         { href: "/contatos", label: "Contatos", icone: Contact },
         { href: "/catalogo", label: "Catálogo", icone: Store, papeis: ["admin", "gerente"] },
         // Atendente vê só os pedidos do catálogo; os outros papéis veem o catálogo e os pedidos.
@@ -192,7 +194,8 @@ function ConteudoNav({
   onNavegar?: () => void
   menuDoUsuario?: React.ReactNode
 }) {
-  const secoes = montarSecoes(atrasados, pedidosNovos)
+  const { naoLidasChat } = useAvisos()
+  const secoes = montarSecoes(atrasados, pedidosNovos, naoLidasChat)
 
   function visivel(item: ItemNav) {
     if (item.soPlataforma) return plataforma
