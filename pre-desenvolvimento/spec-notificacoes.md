@@ -1,7 +1,7 @@
 # Spec: Notificações na hora (sino, contador do Chat e som)
 
 > série: B65
-> estado: rascunho
+> estado: aprovada em 27/12/2026
 
 ## Visão Geral
 
@@ -443,15 +443,15 @@ notificação no sino.
 
 | ID | Suposição | Status | Resolução |
 |---|---|---|---|
-| SUP-B65-01 | No computador não existe barra de cima (saiu na B36-03), então o sino fica no alto do menu lateral, ao lado da logo. No celular, na barra de cima. | aberta | — |
-| SUP-B65-02 | "Gerente recebe tudo" segue a tela de Permissões (B63): se o Admin limitou o que o Gerente ou o Atendente veem, a pessoa só é avisada e só conta o que ela pode ver. Ninguém recebe aviso de conversa que não consegue abrir. | aberta | — |
-| SUP-B65-03 | Número desconectado ou banido avisa só Admin e Gerente. O atendente não recebe, porque não pode reconectar. | aberta | — |
-| SUP-B65-04 | O som é o mesmo para mensagem e para notificação do sino, e vem ligado por padrão. | aberta | — |
-| SUP-B65-05 | O sino mostra as 30 notificações mais recentes, e as com mais de 30 dias são apagadas sozinhas. | aberta | — |
-| SUP-B65-06 | O navegador só deixa tocar som depois que a pessoa clicou em algo na página. Até esse primeiro clique o som não toca, e os contadores funcionam normalmente. | aberta | — |
-| SUP-B65-07 | O contador do Chat conta conversas com mensagem não lida, e não o total de mensagens. | aberta | — |
-| SUP-B65-08 | O contador de "Pedidos" no menu continua como é hoje (igual para todos, muda ao recarregar). | aberta | — |
-| SUP-B65-09 | O aviso do lembrete pode chegar com até 5 minutos de atraso em relação à hora marcada. | aberta | — |
+| SUP-B65-01 | No computador não existe barra de cima (saiu na B36-03), então o sino fica no alto do menu lateral, ao lado da logo. No celular, na barra de cima. | confirmada | Seteads, 27/12/2026: viu a lista de suposições e mandou implementar. |
+| SUP-B65-02 | "Gerente recebe tudo" segue a tela de Permissões (B63): se o Admin limitou o que o Gerente ou o Atendente veem, a pessoa só é avisada e só conta o que ela pode ver. Ninguém recebe aviso de conversa que não consegue abrir. | confirmada | Seteads, 27/12/2026: viu a lista de suposições e mandou implementar. |
+| SUP-B65-03 | Número desconectado ou banido avisa só Admin e Gerente. O atendente não recebe, porque não pode reconectar. | confirmada | Seteads, 27/12/2026: viu a lista de suposições e mandou implementar. |
+| SUP-B65-04 | O som é o mesmo para mensagem e para notificação do sino, e vem ligado por padrão. | confirmada | Seteads, 27/12/2026: viu a lista de suposições e mandou implementar. |
+| SUP-B65-05 | O sino mostra as 30 notificações mais recentes, e as com mais de 30 dias são apagadas sozinhas. | confirmada | Seteads, 27/12/2026: viu a lista de suposições e mandou implementar. |
+| SUP-B65-06 | O navegador só deixa tocar som depois que a pessoa clicou em algo na página. Até esse primeiro clique o som não toca, e os contadores funcionam normalmente. | confirmada | Seteads, 27/12/2026: viu a lista de suposições e mandou implementar. |
+| SUP-B65-07 | O contador do Chat conta conversas com mensagem não lida, e não o total de mensagens. | confirmada | Seteads, 27/12/2026: viu a lista de suposições e mandou implementar. |
+| SUP-B65-08 | O contador de "Pedidos" no menu continua como é hoje (igual para todos, muda ao recarregar). | confirmada | Seteads, 27/12/2026: viu a lista de suposições e mandou implementar. |
+| SUP-B65-09 | O aviso do lembrete pode chegar com até 5 minutos de atraso em relação à hora marcada. | confirmada | Seteads, 27/12/2026: viu a lista de suposições e mandou implementar. |
 
 ## Perguntas em aberto
 
@@ -460,4 +460,4 @@ notificação no sino.
 | PER-B65-01 | Quem recebe o que no sino e no contador? | respondida | Seteads, 27/12/2026: vendedor recebe só o que é dele; Gerente e Admin recebem tudo. |
 | PER-B65-02 | Pedido não tem vendedor. Quem recebe o aviso de pedido novo? | respondida | Seteads, 27/12/2026: o vendedor do contato, mais Gerente e Admin; se o contato não tem vendedor, todos. |
 | PER-B65-03 | O que entra no sino na primeira versão? | respondida | Seteads, 27/12/2026: pedido novo, número desconectado ou banido e lembrete da Agenda vencendo. Mensagem nova fica fora, só no contador do Chat. |
-| PER-B65-04 | Lembrete vencido avisa só o dono do lembrete, ou também o Gerente e o Admin? A spec está escrita com "só o dono", para o sino da gestão não encher com os lembretes de todos os vendedores. | aberta | — |
+| PER-B65-04 | Lembrete vencido avisa só o dono do lembrete, ou também o Gerente e o Admin? A spec está escrita com "só o dono", para o sino da gestão não encher com os lembretes de todos os vendedores. | respondida | Só o dono. O Seteads viu a pergunta em 27/12/2026, não escolheu e mandou implementar; vale o que a spec já dizia, e ele pode mudar depois. |
