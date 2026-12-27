@@ -112,3 +112,9 @@ da lista de automações e o padrão da ação `trocarTema`.
 - [x] Chave "Som das notificações" no Perfil, gravada na conta
 - [x] Testes da tabela Prova escritos e passando
 - [x] `npx tsc --noEmit` e lint limpos
+
+## Testes manuais
+
+| Critério | Conferido por | Dia |
+|---|---|---|
+| CA-B65-43 | Seteads | 27/12/2026 |

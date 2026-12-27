@@ -144,3 +144,9 @@ cliente sem os tipos gerados (`semTipos`, em `src/lib/notificacoes/index.ts`).
 - [x] Testes da tabela Prova escritos e passando
 - [x] Testes que renderizam o menu e o layout rodados
 - [x] `npx tsc --noEmit` e lint limpos
+
+## Testes manuais
+
+| Critério | Conferido por | Dia |
+|---|---|---|
+| CA-B65-21 | Seteads | 27/12/2026 |
