@@ -1,6 +1,7 @@
 // Pedido feito pela vitrine (B16-09). Só no servidor: a cliente não tem login, então tudo
 // é conferido aqui, com dados do banco — preços, estoque e mínimo do navegador nunca valem.
 
+import { avisarPedidoNovo } from "@/lib/notificacoes/pedido-novo"
 import { createServiceClient } from "@/integrations/supabase/service"
 import { formasDoNumero } from "@/lib/formas-do-numero"
 import { buscarEGuardarFotoDoContato } from "@/lib/whatsapp/foto-de-perfil"
@@ -249,6 +250,9 @@ async function registrarPedidoConferido(endereco: string, cliente: { nome: strin
   })
   const registrado = (data as { pedido_id: string; numero: number }[] | null)?.[0]
   if (error || !registrado) return { ok: false, erro: "Não deu para enviar o pedido. Tente de novo." }
+
+  // B65-03: "Novo pedido" no sino de quem deve saber. Nunca falha.
+  await avisarPedidoNovo(svc, loja.workspaceId, registrado.pedido_id)
 
   // B29-02: a foto vem pelo canal direto, depois de o pedido estar gravado. Nunca falha.
   await buscarEGuardarFotoDoContato({ svc, workspaceId: loja.workspaceId, contactId: contatoId, telefone: whatsapp })
