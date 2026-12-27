@@ -1963,6 +1963,60 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          chave: string
+          created_at: string
+          detalhe: string
+          id: string
+          link: string
+          read_at: string | null
+          tipo: string
+          titulo: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          chave: string
+          created_at?: string
+          detalhe?: string
+          id?: string
+          link: string
+          read_at?: string | null
+          tipo: string
+          titulo: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          chave?: string
+          created_at?: string
+          detalhe?: string
+          id?: string
+          link?: string
+          read_at?: string | null
+          tipo?: string
+          titulo?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       operational_alerts: {
         Row: {
           connection_id: string | null
@@ -2240,31 +2294,40 @@ export type Database = {
       }
       profiles: {
         Row: {
+          boas_vindas_pendente: boolean
           colunas_ocultas_contatos: string[]
           created_at: string
           id: string
           name: string
+          notificacoes_vistas_em: string | null
           role: string
+          som_notificacoes: boolean
           status: string
           tema: string
           workspace_id: string
         }
         Insert: {
+          boas_vindas_pendente?: boolean
           colunas_ocultas_contatos?: string[]
           created_at?: string
           id: string
           name: string
+          notificacoes_vistas_em?: string | null
           role: string
+          som_notificacoes?: boolean
           status?: string
           tema?: string
           workspace_id: string
         }
         Update: {
+          boas_vindas_pendente?: boolean
           colunas_ocultas_contatos?: string[]
           created_at?: string
           id?: string
           name?: string
+          notificacoes_vistas_em?: string | null
           role?: string
+          som_notificacoes?: boolean
           status?: string
           tema?: string
           workspace_id?: string
@@ -2351,6 +2414,7 @@ export type Database = {
           due_at: string
           id: string
           instrucao: string
+          notificado_em: string | null
           origem: string
           status: string
           workspace_id: string
@@ -2364,6 +2428,7 @@ export type Database = {
           due_at: string
           id?: string
           instrucao: string
+          notificado_em?: string | null
           origem: string
           status?: string
           workspace_id: string
@@ -2377,6 +2442,7 @@ export type Database = {
           due_at?: string
           id?: string
           instrucao?: string
+          notificado_em?: string | null
           origem?: string
           status?: string
           workspace_id?: string
