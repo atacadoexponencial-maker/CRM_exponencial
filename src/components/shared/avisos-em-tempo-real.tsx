@@ -1,19 +1,26 @@
 "use client"
 
-// B65-01: o que o menu mostra e que muda na hora, em qualquer tela.
+// B65: o que o menu mostra e que muda na hora, em qualquer tela: o contador do Chat
+// (B65-01) e o número do sino (B65-02).
 // A conta é sempre do servidor: a tela só pergunta de novo quando algo muda.
 
-import { createContext, useContext, useEffect, useRef, useState } from "react"
-import { contarNaoLidasDoChat } from "@/app/(auth)/actions"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
+import { contarNaoLidasDoChat, contarNotificacoesNovas } from "@/app/(auth)/actions"
 import { ouvirAvisos } from "@/lib/avisos/canais"
 import type { Alcance } from "@/lib/alcance"
 
 type Avisos = {
   /** Conversas com mensagem de cliente não lida, das que a pessoa vê. */
   naoLidasChat: number
+  /** Notificações que chegaram desde a última vez que a pessoa abriu o sino. */
+  novasNoSino: number
+  /** Sobe a cada notificação que chega: o sino aberto usa para reler a lista. */
+  chegadasNoSino: number
+  /** A pessoa abriu o sino: o número some. */
+  zerarSino: () => void
 }
 
-const SEM_AVISOS: Avisos = { naoLidasChat: 0 }
+const SEM_AVISOS: Avisos = { naoLidasChat: 0, novasNoSino: 0, chegadasNoSino: 0, zerarSino: () => {} }
 const Contexto = createContext<Avisos>(SEM_AVISOS)
 
 /** Várias mudanças seguidas viram uma pergunta só ao servidor. */
@@ -23,61 +30,99 @@ export function useAvisos(): Avisos {
   return useContext(Contexto)
 }
 
+/** Junta as chamadas feitas dentro da espera em uma só. */
+function comEspera(fn: () => void): { chamar: () => void; cancelar: () => void } {
+  let espera: ReturnType<typeof setTimeout> | null = null
+  return {
+    chamar() {
+      if (espera) clearTimeout(espera)
+      espera = setTimeout(() => {
+        espera = null
+        fn()
+      }, ESPERA_PARA_RECONTAR_MS)
+    },
+    cancelar() {
+      if (espera) clearTimeout(espera)
+    },
+  }
+}
+
 export function ProvedorDeAvisos({
   workspaceId,
   userId,
   alcance,
   naoLidasIniciais,
+  novasNoSinoIniciais = 0,
   children,
 }: {
   workspaceId: string
   userId: string
   alcance: Alcance
   naoLidasIniciais: number
+  novasNoSinoIniciais?: number
   children: React.ReactNode
 }) {
   const [naoLidasChat, setNaoLidasChat] = useState(naoLidasIniciais)
-  const espera = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [novasNoSino, setNovasNoSino] = useState(novasNoSinoIniciais)
+  const [chegadasNoSino, setChegadasNoSino] = useState(0)
 
   useEffect(() => {
     if (!workspaceId || !userId) return
     let encerrado = false
 
-    const recontar = () => {
-      if (espera.current) clearTimeout(espera.current)
-      espera.current = setTimeout(() => {
-        espera.current = null
-        contarNaoLidasDoChat()
-          .then((total) => {
-            if (!encerrado) setNaoLidasChat(total)
-          })
-          .catch(() => {})
-      }, ESPERA_PARA_RECONTAR_MS)
+    const recontarChat = comEspera(() => {
+      contarNaoLidasDoChat()
+        .then((total) => {
+          if (!encerrado) setNaoLidasChat(total)
+        })
+        .catch(() => {})
+    })
+    const recontarSino = comEspera(() => {
+      contarNotificacoesNovas()
+        .then((total) => {
+          if (!encerrado) setNovasNoSino(total)
+        })
+        .catch(() => {})
+    })
+    const recontarTudo = () => {
+      recontarChat.chamar()
+      recontarSino.chamar()
     }
 
     const sair = ouvirAvisos({
       workspaceId,
       userId,
       alcance,
-      aoMudarConversa: recontar,
-      aoReceberMensagem: recontar,
-      aoReconectar: recontar,
+      aoMudarConversa: recontarChat.chamar,
+      aoReceberMensagem: recontarChat.chamar,
+      aoReceberNotificacao: () => {
+        setChegadasNoSino((n) => n + 1)
+        recontarSino.chamar()
+      },
+      aoReconectar: recontarTudo,
     })
 
     // Aba em segundo plano ou notebook hibernando: o navegador pode segurar a conexão
     // sem que ela caia. Ao voltar, pergunta de novo.
     const aoVoltarParaAba = () => {
-      if (document.visibilityState === "visible") recontar()
+      if (document.visibilityState === "visible") recontarTudo()
     }
     document.addEventListener("visibilitychange", aoVoltarParaAba)
 
     return () => {
       encerrado = true
-      if (espera.current) clearTimeout(espera.current)
+      recontarChat.cancelar()
+      recontarSino.cancelar()
       document.removeEventListener("visibilitychange", aoVoltarParaAba)
       sair()
     }
   }, [workspaceId, userId, alcance])
 
-  return <Contexto.Provider value={{ naoLidasChat }}>{children}</Contexto.Provider>
+  const zerarSino = useCallback(() => setNovasNoSino(0), [])
+  const avisos = useMemo(
+    () => ({ naoLidasChat, novasNoSino, chegadasNoSino, zerarSino }),
+    [naoLidasChat, novasNoSino, chegadasNoSino, zerarSino],
+  )
+
+  return <Contexto.Provider value={avisos}>{children}</Contexto.Provider>
 }

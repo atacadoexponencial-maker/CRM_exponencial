@@ -88,3 +88,17 @@ export async function transmitirContatoExcluido(workspaceId: string, contactId: 
 export async function transmitirContatoRestaurado(workspaceId: string, contactId: string): Promise<void> {
   await transmitir(workspaceId, "contato_restaurado", { contact_id: contactId })
 }
+
+/**
+ * B65-02: chegou notificação no sino destas pessoas. Vai para o tópico pessoal de cada
+ * uma (`usuario:<id>`), sem o conteúdo: o sino pergunta ao servidor o que chegou.
+ * Nunca derruba quem chamou.
+ */
+export async function transmitirNotificacao(userIds: string[]): Promise<void> {
+  if (userIds.length === 0) return
+  try {
+    await enviarAoRealtime(userIds.map((id) => ({ topic: `usuario:${id}`, event: "nova_notificacao", payload: {} })))
+  } catch {
+    // Sem o aviso ao vivo, o sino mostra na próxima vez que a página carregar
+  }
+}

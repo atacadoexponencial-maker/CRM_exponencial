@@ -44,7 +44,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 import { ouvirAvisos, topicosDeMensagem } from "@/lib/avisos/canais"
 
-const ouvintes = () => ({ aoMudarConversa: vi.fn(), aoReceberMensagem: vi.fn(), aoReconectar: vi.fn() })
+const ouvintes = () => ({ aoMudarConversa: vi.fn(), aoReceberMensagem: vi.fn(), aoReceberNotificacao: vi.fn(), aoReconectar: vi.fn() })
 const entrar = () => new Promise((r) => setTimeout(r, 0))
 
 beforeEach(() => {
@@ -81,7 +81,24 @@ describe("B65-01 — canais dos avisos", () => {
     const o = ouvintes()
     ouvirAvisos({ workspaceId: "ws-1", userId: "gerente", alcance: "todos", ...o })
     await entrar()
-    expect(canais.map((c) => c.topico)).toEqual(["workspace:ws-1", "workspace:ws-1:gestao"])
+    // O tópico pessoal entra só pelas notificações do sino (B65-02), não pelas mensagens
+    expect(canais.map((c) => c.topico)).toEqual(["workspace:ws-1", "workspace:ws-1:gestao", "usuario:gerente"])
+    const pessoal = canais.find((c) => c.topico === "usuario:gerente")!
+    expect(pessoal.ouvintes.map((o) => o.filtro.event)).toEqual(["nova_notificacao"])
+  })
+
+  it("CA-B65-17: a notificação chega pelo tópico pessoal de cada um", async () => {
+    for (const alcance of ["atribuidos", "atribuidos_e_sem_dono", "todos"] as const) {
+      canais.length = 0
+      const o = ouvintes()
+      ouvirAvisos({ workspaceId: "ws-1", userId: "ana", alcance, ...o })
+      await entrar()
+      const pessoal = canais.find((c) => c.topico === "usuario:ana")!
+      expect(pessoal.inscrito).toBe(true)
+      pessoal.ouvintes.find((x) => x.filtro.event === "nova_notificacao")!.fn({ payload: {} })
+      expect(o.aoReceberNotificacao).toHaveBeenCalledTimes(1)
+      expect(o.aoReceberMensagem).not.toHaveBeenCalled()
+    }
   })
 
   it("todos os canais são privados e entram com a sessão de quem está logado", async () => {

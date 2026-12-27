@@ -21,6 +21,8 @@ export type OuvintesDeAvisos = {
   aoMudarConversa: () => void
   /** Chegou ou saiu mensagem numa conversa que a pessoa vê. */
   aoReceberMensagem: (mensagem: MensagemAvisada) => void
+  /** B65-02: chegou notificação no sino da pessoa. */
+  aoReceberNotificacao: () => void
   /** A conexão voltou depois de cair: o que chegou no meio não é reenviado. */
   aoReconectar: () => void
 }
@@ -57,6 +59,9 @@ export function ouvirAvisos(ouvintes: OuvintesDeAvisos): () => void {
     jaEntrou = true
   }
 
+  // O tópico pessoal é de todo mundo: leva as notificações do sino (B65-02) e, para quem
+  // não vê a empresa toda, também as mensagens das conversas dele.
+  const topicoPessoal = `usuario:${userId}`
   const canais = [
     tempoReal
       .channel(`workspace:${workspaceId}`, { config: { private: true } })
@@ -65,13 +70,18 @@ export function ouvirAvisos(ouvintes: OuvintesDeAvisos): () => void {
         { event: "*", schema: "public", table: "conversations", filter: `workspace_id=eq.${workspaceId}` },
         () => ouvintes.aoMudarConversa(),
       ),
-    ...topicosDeMensagem(workspaceId, userId, alcance).map((topico) =>
-      tempoReal
-        .channel(topico, { config: { private: true } })
-        .on("broadcast", { event: "nova_mensagem" }, (evento: { payload: unknown }) =>
+    ...[...new Set([...topicosDeMensagem(workspaceId, userId, alcance), topicoPessoal])].map((topico) => {
+      const canal = tempoReal.channel(topico, { config: { private: true } })
+      if (topico !== topicoPessoal || alcance !== "todos") {
+        canal.on("broadcast", { event: "nova_mensagem" }, (evento: { payload: unknown }) =>
           ouvintes.aoReceberMensagem(evento.payload as MensagemAvisada),
-        ),
-    ),
+        )
+      }
+      if (topico === topicoPessoal) {
+        canal.on("broadcast", { event: "nova_notificacao" }, () => ouvintes.aoReceberNotificacao())
+      }
+      return canal
+    }),
   ]
 
   let encerrado = false

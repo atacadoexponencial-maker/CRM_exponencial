@@ -44,3 +44,103 @@ Nenhuma.
 | ID | Pergunta | Status | Resposta |
 |---|---|---|---|
 | PER-B65-01 | Quem recebe o que no sino e no contador? | respondida | Seteads, 27/12/2026: vendedor recebe só o que é dele; Gerente e Admin recebem tudo. |
+
+## Cenários
+
+### Happy Path
+1. O servidor grava uma notificação para a Ana (`gravarNotificacoes`) e avisa o tópico
+   pessoal dela no tempo real.
+2. O sino da Ana, em qualquer tela, pergunta ao servidor quantas são novas e mostra o
+   número.
+3. Ela clica no sino. A lista abre com as 30 mais recentes, as não lidas em destaque, e
+   o número some (o servidor grava a hora em que ela abriu).
+4. Ela clica numa linha: vai para o item, e a notificação fica lida. "Marcar todas como
+   lidas" tira o destaque de todas.
+
+### Edge Cases
+- Com a lista aberta, a notificação que chega faz a lista ser relida e aparece no alto.
+- A mesma origem (mesma `chave`) não avisa a mesma pessoa duas vezes.
+- Notificação com mais de 30 dias sai do sino e é apagada na gravação seguinte.
+- Sem notificação, a lista mostra "Nenhuma notificação por aqui."
+- No menu recolhido, o sino fica abaixo do botão de expandir. No celular, na barra de
+  cima. O menu que abre no celular não repete o sino.
+
+### Cenário de Erro
+- Se a lista não carregar, o sino mostra "Não foi possível carregar as notificações."
+- Se "Marcar todas como lidas" falhar, o destaque volta e a tela avisa.
+- Marcar como lida a notificação de outra pessoa devolve "Notificação não encontrada."
+  e nada muda.
+- Se gravar ou transmitir falhar, quem chamou (pedido, evento do número, relógio)
+  segue normalmente.
+
+## Prova
+
+| Critério | Prova | Onde | O que confere |
+|---|---|---|---|
+| CA-B65-11 | automática | `src/test/b65-02-sino.test.tsx` | o sino aparece no alto do menu para Admin, Gerente e Atendente, também com o menu recolhido |
+| CA-B65-12 | automática | `src/test/b65-02-sino.test.tsx` e `src/test/b65-02-sino.integration.test.ts` | o sino mostra "2"; no banco, o número conta só o que chegou depois de a pessoa abrir o sino |
+| CA-B65-13 | automática | `src/test/b65-02-sino.test.tsx` e `src/test/b65-02-sino.integration.test.ts` | a lista abre com as duas em destaque no alto e o número some; no banco, continua zerado |
+| CA-B65-14 | automática | `src/test/b65-02-sino.test.tsx` e `src/test/b65-02-sino.integration.test.ts` | o clique leva ao pedido e, ao abrir de novo, a linha está sem destaque; no banco, só aquela fica lida |
+| CA-B65-15 | automática | `src/test/b65-02-sino.test.tsx` e `src/test/b65-02-sino.integration.test.ts` | nenhuma linha fica em destaque; no banco, todas as da pessoa ficam lidas e as de outra pessoa não |
+| CA-B65-16 | automática | `src/test/b65-02-sino.test.tsx` e `src/test/b65-02-sino.integration.test.ts` | aparece "Nenhuma notificação por aqui." |
+| CA-B65-17 | automática | `src/test/b65-02-sino.test.tsx`, `src/test/b65-01-canais-de-avisos.test.ts` e `src/test/b65-02-sino.integration.test.ts` | aparece "1" no sino sem recarregar; o aviso chega pelo tópico pessoal; o servidor avisa só quem recebeu |
+| CA-B65-18 | automática | `src/test/b65-02-sino.integration.test.ts` e `src/test/b65-02-sino.test.tsx` | com 35 no banco, o servidor entrega 30, da mais nova para a mais antiga, e a lista mostra as 30 nessa ordem |
+| CA-B65-19 | automática | `src/test/b65-02-sino.integration.test.ts` | a notificação da Ana existe, e o Bruno e o usuário de outra empresa não a veem, nem pedindo pelo id |
+| CA-B65-20 | automática | `src/test/b65-02-sino.integration.test.ts` | o Bruno recebe "Notificação não encontrada." e a notificação da Ana continua não lida |
+| CA-B65-21 | manual | roteiro abaixo | a Marcelle ou o Seteads aprovam o lugar e o desenho no computador e no celular |
+
+### Roteiro manual — CA-B65-21
+1. Abra a prévia no computador, entre com a conta da empresa `[TESTE] Automações B11` e
+   olhe o alto do menu lateral: o sino fica ao lado da logo.
+2. Recolha o menu: o sino fica abaixo do botão de expandir.
+3. Clique no sino e veja a lista (com e sem notificações).
+4. Abra a mesma prévia no celular: o sino fica na barra de cima, ao lado do botão de
+   menu. Clique e veja a lista caber na tela.
+5. Diga se aprova o lugar e o desenho nos dois tamanhos.
+
+## Banco de Dados
+
+A migration `supabase/migrations/20261227000001_notificacoes.sql` vale para a série
+inteira e já está no branch (commit 88e42e0). Aplicada no banco de teste em 27/12/2026.
+
+- Tabela nova: `notifications`
+  - `id` (uuid), `workspace_id` (uuid), `user_id` (uuid) — quem recebe
+  - `tipo` (text) — `pedido_novo`, `numero_desconectado`, `numero_banido` ou `lembrete_vencido`
+  - `titulo` (text), `detalhe` (text), `link` (text) — o que a linha mostra e para onde leva
+  - `chave` (text) — a origem; única com `user_id`
+  - `created_at` (timestamptz), `read_at` (timestamptz, pode ser nulo)
+  - RLS: cada um lê as dele e só grava `read_at` das dele; inserir, só o servidor
+- Tabela: `profiles`
+  - `notificacoes_vistas_em` (timestamptz) — última vez que a pessoa abriu o sino
+
+## Arquivos
+
+- **Criar:** `src/lib/notificacoes/tipos.ts` — tipos da notificação, limites e "há quanto tempo"
+- **Criar:** `src/lib/notificacoes/index.ts` — gravar, listar, contar as novas e marcar como lida
+- **Criar:** `src/components/shared/sino-de-notificacoes.tsx` — o sino e a lista
+- **Criar:** `src/test/b65-02-sino.test.tsx` — testes de tela do sino
+- **Criar:** `src/test/b65-02-sino.integration.test.ts` — o sino no banco de teste
+- **Modificar:** `src/lib/whatsapp/realtime.ts` — `transmitirNotificacao`, no tópico pessoal
+- **Modificar:** `src/lib/avisos/canais.ts` — todo mundo ouve o tópico pessoal, pelas notificações
+- **Modificar:** `src/app/(auth)/actions.ts` — ações do sino
+- **Modificar:** `src/components/shared/avisos-em-tempo-real.tsx` — número do sino e chegada na hora
+- **Modificar:** `src/components/shared/sidebar-nav.tsx` — o sino no alto do menu e na barra do celular
+- **Modificar:** `src/app/(auth)/layout.tsx` — número inicial do sino
+- **Modificar:** `src/test/b65-01-canais-de-avisos.test.ts` — o tópico pessoal e a notificação
+- **Modificar:** `src/test/b65-01-contador-do-chat.test.tsx` — as ações simuladas ganham as do sino
+
+Reuso: `enviarAoRealtime` e o tópico `usuario:<id>` (`src/lib/whatsapp/realtime.ts`), o
+provedor e a conexão da B65-01, o `Popover` do Base UI e as cores de aviso do menu.
+
+`src/integrations/supabase/types.ts` não foi regenerado: as consultas novas passam por um
+cliente sem os tipos gerados (`semTipos`, em `src/lib/notificacoes/index.ts`).
+
+## Checklist
+
+- [x] Migration aplicada no banco de teste
+- [x] Biblioteca das notificações no servidor e transmissão no tópico pessoal
+- [x] Ações do sino
+- [x] Sino no menu do computador e na barra do celular
+- [x] Testes da tabela Prova escritos e passando
+- [x] Testes que renderizam o menu e o layout rodados
+- [x] `npx tsc --noEmit` e lint limpos

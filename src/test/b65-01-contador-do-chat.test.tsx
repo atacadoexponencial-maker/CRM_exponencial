@@ -9,7 +9,13 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/dashboard", useRouter: 
 vi.mock("@/app/(auth)/perfil/actions", () => ({ realizarLogout: vi.fn(), trocarTema: vi.fn(async () => ({})) }))
 
 const contarNaoLidasDoChat = vi.fn<() => Promise<number>>()
-vi.mock("@/app/(auth)/actions", () => ({ contarNaoLidasDoChat: () => contarNaoLidasDoChat() }))
+vi.mock("@/app/(auth)/actions", () => ({
+  contarNaoLidasDoChat: () => contarNaoLidasDoChat(),
+  contarNotificacoesNovas: async () => 0,
+  abrirSino: async () => ({ notificacoes: [] }),
+  marcarNotificacaoComoLida: async () => ({}),
+  marcarTodasComoLidas: async () => ({}),
+}))
 
 type Ouvintes = import("@/lib/avisos/canais").OuvintesDeAvisos
 let ouvintes: Ouvintes | null = null
