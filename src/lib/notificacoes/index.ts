@@ -4,12 +4,9 @@
 // quem deve receber: a tabela `notifications` não deixa o usuário inserir. A leitura e
 // o "marcar como lida" usam o cliente de quem está logado, e o banco só entrega e só
 // deixa mexer nas notificações da própria pessoa.
-//
-// Os tipos gerados (`types.ts`) ainda não conhecem a tabela nem as colunas novas de
-// `profiles`: eles saem do banco de teste, que recebe a migration depois. Até lá, as
-// consultas daqui passam por um cliente sem os tipos gerados.
 
 import type { SupabaseClient } from "@supabase/supabase-js"
+import type { Database } from "@/integrations/supabase/types"
 import { transmitirNotificacao } from "@/lib/whatsapp/realtime"
 import {
   DIAS_DE_NOTIFICACAO,
@@ -19,8 +16,7 @@ import {
   type TipoDeNotificacao,
 } from "./tipos"
 
-type Banco = { from: (tabela: string) => unknown }
-const semTipos = (cliente: Banco) => cliente as unknown as SupabaseClient
+type Banco = SupabaseClient<Database>
 
 export type NovaNotificacao = {
   workspaceId: string
@@ -48,7 +44,7 @@ export async function gravarNotificacoes(svc: Banco, nova: NovaNotificacao): Pro
   try {
     const destinatarios = [...new Set(nova.destinatarios.filter(Boolean))]
     if (destinatarios.length === 0) return []
-    const banco = semTipos(svc)
+    const banco = svc
 
     const { data, error } = await banco
       .from("notifications")
@@ -85,7 +81,7 @@ export async function usuariosAtivosDaEmpresa(
   workspaceId: string,
   papeis?: Array<"admin" | "gerente" | "atendente">,
 ): Promise<string[]> {
-  let consulta = semTipos(svc).from("profiles").select("id").eq("workspace_id", workspaceId).eq("status", "active")
+  let consulta = svc.from("profiles").select("id").eq("workspace_id", workspaceId).eq("status", "active")
   if (papeis) consulta = consulta.in("role", papeis)
   const { data } = await consulta
   return ((data ?? []) as Array<{ id: string }>).map((p) => p.id)
@@ -95,7 +91,7 @@ type Linha = { id: string; tipo: string; titulo: string; detalhe: string; link: 
 
 /** As mais recentes da pessoa, da mais nova para a mais antiga. */
 export async function listarNotificacoes(supabase: Banco, userId: string): Promise<Notificacao[]> {
-  const { data } = await semTipos(supabase)
+  const { data } = await supabase
     .from("notifications")
     .select("id, tipo, titulo, detalhe, link, created_at, read_at")
     .eq("user_id", userId)
@@ -119,9 +115,9 @@ export async function listarNotificacoes(supabase: Banco, userId: string): Promi
 
 /** Quantas chegaram desde a última vez que a pessoa abriu o sino. */
 export async function contarNotificacoesNovasDe(supabase: Banco, userId: string): Promise<number> {
-  const banco = semTipos(supabase)
+  const banco = supabase
   const { data: perfil } = await banco.from("profiles").select("notificacoes_vistas_em").eq("id", userId).maybeSingle()
-  const vistasEm = (perfil as { notificacoes_vistas_em?: string | null } | null)?.notificacoes_vistas_em ?? null
+  const vistasEm = perfil?.notificacoes_vistas_em ?? null
   const janela = inicioDaJanela()
 
   const { count } = await banco
@@ -134,12 +130,12 @@ export async function contarNotificacoesNovasDe(supabase: Banco, userId: string)
 
 /** A pessoa abriu o sino: o que chegou até agora deixa de contar como novo. */
 export async function registrarSinoAberto(supabase: Banco, userId: string): Promise<void> {
-  await semTipos(supabase).from("profiles").update({ notificacoes_vistas_em: new Date().toISOString() }).eq("id", userId)
+  await supabase.from("profiles").update({ notificacoes_vistas_em: new Date().toISOString() }).eq("id", userId)
 }
 
 /** Marca uma notificação da pessoa como lida. `false` se ela não existe ou não é dela. */
 export async function marcarComoLida(supabase: Banco, userId: string, id: string): Promise<boolean> {
-  const { data, error } = await semTipos(supabase)
+  const { data, error } = await supabase
     .from("notifications")
     .update({ read_at: new Date().toISOString() })
     .eq("id", id)
@@ -150,7 +146,7 @@ export async function marcarComoLida(supabase: Banco, userId: string, id: string
 
 /** Marca todas as não lidas da pessoa como lidas. */
 export async function marcarTodasComoLidasDe(supabase: Banco, userId: string): Promise<boolean> {
-  const { error } = await semTipos(supabase)
+  const { error } = await supabase
     .from("notifications")
     .update({ read_at: new Date().toISOString() })
     .eq("user_id", userId)
@@ -160,8 +156,8 @@ export async function marcarTodasComoLidasDe(supabase: Banco, userId: string): P
 
 /** B65-06: a escolha "Som das notificações" da pessoa. Ligado enquanto ela não desligar. */
 export async function somDasNotificacoesDe(supabase: Banco, userId: string): Promise<boolean> {
-  const { data } = await semTipos(supabase).from("profiles").select("som_notificacoes").eq("id", userId).maybeSingle()
-  return (data as { som_notificacoes?: boolean } | null)?.som_notificacoes !== false
+  const { data } = await supabase.from("profiles").select("som_notificacoes").eq("id", userId).maybeSingle()
+  return data?.som_notificacoes !== false
 }
 
 /** B65-06: grava a escolha do som no perfil de quem está logado. */
@@ -170,7 +166,7 @@ export async function gravarSomDasNotificacoes(
   userId: string,
   ligado: boolean,
 ): Promise<boolean> {
-  const { data, error } = await semTipos(supabase)
+  const { data, error } = await supabase
     .from("profiles")
     .update({ som_notificacoes: ligado })
     .eq("id", userId)

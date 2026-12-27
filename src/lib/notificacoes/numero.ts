@@ -7,7 +7,6 @@
 // Só o Admin abre a tela de WhatsApp das configurações. Para o Gerente o clique leva à
 // central de alertas, que mostra o mesmo número.
 
-import type { SupabaseClient } from "@supabase/supabase-js"
 import type { createServiceClient } from "@/integrations/supabase/service"
 import { gravarNotificacoes, usuariosAtivosDaEmpresa } from "@/lib/notificacoes"
 
@@ -43,7 +42,7 @@ export async function avisarProblemaNoNumero(
       .maybeSingle()
     const telefone = conexao?.phone_number ? `+${String(conexao.phone_number).replace(/\D/g, "")}` : "Número sem telefone"
 
-    const banco = svc as unknown as SupabaseClient
+    const banco = svc
     const [admins, gerentes] = await Promise.all([
       usuariosAtivosDaEmpresa(banco, workspaceId, ["admin"]),
       usuariosAtivosDaEmpresa(banco, workspaceId, ["gerente"]),

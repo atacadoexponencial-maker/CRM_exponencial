@@ -7,7 +7,6 @@
 // lembrete adiado (hora nova, depois da marca) avisa de novo na hora nova. Lembrete
 // concluído ou apagado antes da hora não aparece na procura.
 
-import type { SupabaseClient } from "@supabase/supabase-js"
 import { createServiceClient } from "@/integrations/supabase/service"
 import { gravarNotificacoes, usuariosAtivosDaEmpresa } from "@/lib/notificacoes"
 
@@ -28,8 +27,7 @@ type Lembrete = {
 
 /** Avisa os lembretes pendentes que venceram e ainda não avisaram. Devolve quantos avisou. */
 export async function avisarLembretesVencidos(agora: Date = new Date()): Promise<number> {
-  // Sem os tipos gerados: `notificado_em` ainda não está em `types.ts` (ver `index.ts`)
-  const svc = createServiceClient() as unknown as SupabaseClient
+  const svc = createServiceClient()
   const { data } = await svc
     .from("reminders")
     .select("id, workspace_id, atendente_id, instrucao, due_at, notificado_em, contact:contacts(name, excluido_em)")

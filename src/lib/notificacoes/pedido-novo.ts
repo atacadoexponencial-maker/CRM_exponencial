@@ -5,7 +5,6 @@
 // tem (ou o pedido ficou sem contato), recebem todos os usuários ativos da empresa.
 // A tela de Pedidos não muda: todos continuam vendo todos os pedidos.
 
-import type { SupabaseClient } from "@supabase/supabase-js"
 import type { createServiceClient } from "@/integrations/supabase/service"
 import { gravarNotificacoes, usuariosAtivosDaEmpresa } from "@/lib/notificacoes"
 
@@ -35,15 +34,15 @@ export async function avisarPedidoNovo(svc: ServiceClient, workspaceId: string, 
       vendedor = contato?.atendente_id ?? null
     }
 
-    const ativos = await usuariosAtivosDaEmpresa(svc as unknown as SupabaseClient, workspaceId)
+    const ativos = await usuariosAtivosDaEmpresa(svc, workspaceId)
     let destinatarios = ativos
     if (vendedor) {
-      const gestao = await usuariosAtivosDaEmpresa(svc as unknown as SupabaseClient, workspaceId, ["admin", "gerente"])
+      const gestao = await usuariosAtivosDaEmpresa(svc, workspaceId, ["admin", "gerente"])
       // Vendedor desativado não recebe: ficam os Gerentes e os Admins
       destinatarios = [...gestao, ...(ativos.includes(vendedor) ? [vendedor] : [])]
     }
 
-    return await gravarNotificacoes(svc as unknown as SupabaseClient, {
+    return await gravarNotificacoes(svc, {
       workspaceId,
       destinatarios,
       tipo: "pedido_novo",
