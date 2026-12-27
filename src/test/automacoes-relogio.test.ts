@@ -13,10 +13,13 @@ vi.mock("next/server", async (original) => ({
 }))
 vi.mock("@/lib/campanhas", () => ({ processarCampanhasPendentes: vi.fn().mockResolvedValue(0) }))
 vi.mock("@/lib/automacoes/esperas", () => ({ seguirEsperasVencidas: vi.fn().mockResolvedValue(2) }))
+// B65-05: o relógio também avisa os lembretes vencidos; aqui, falso
+vi.mock("@/lib/notificacoes/lembretes", () => ({ avisarLembretesVencidos: vi.fn().mockResolvedValue(0) }))
 
 import { POST } from "@/app/api/automacoes/relogio/route"
 import { seguirEsperasVencidas } from "@/lib/automacoes/esperas"
 import { processarCampanhasPendentes } from "@/lib/campanhas"
+import { avisarLembretesVencidos } from "@/lib/notificacoes/lembretes"
 
 const SEGREDO = "segredo-do-gateway"
 const corpo = JSON.stringify({ em: "2026-10-25T12:00:00Z" })
@@ -50,6 +53,7 @@ describe("B28-02 — relógio das automações", () => {
 
     expect(seguirEsperasVencidas).not.toHaveBeenCalled()
     expect(processarCampanhasPendentes).not.toHaveBeenCalled()
+    expect(avisarLembretesVencidos).not.toHaveBeenCalled()
   })
 
   it("com a assinatura certa, segue as esperas vencidas", async () => {
@@ -63,6 +67,22 @@ describe("B28-02 — relógio das automações", () => {
     await chamar(assinar(corpo, SEGREDO))
     expect(processarCampanhasPendentes).toHaveBeenCalledTimes(1)
     expect(processarCampanhasPendentes).toHaveBeenCalledWith({ esperarLoteSair: true })
+  })
+
+  it("CA-B65-31: a cada chamada com a assinatura certa, o relógio avisa os lembretes vencidos", async () => {
+    const resposta = await chamar(assinar(corpo, SEGREDO))
+    expect(resposta.status).toBe(200)
+    expect(avisarLembretesVencidos).toHaveBeenCalledTimes(1)
+    // O gateway chama a cada 15 segundos: o aviso sai bem antes dos 5 minutos
+    await chamar(assinar(corpo, SEGREDO))
+    expect(avisarLembretesVencidos).toHaveBeenCalledTimes(2)
+  })
+
+  it("falha no aviso dos lembretes não derruba o relógio das esperas", async () => {
+    vi.mocked(avisarLembretesVencidos).mockRejectedValueOnce(new Error("falhou"))
+    const resposta = await chamar(assinar(corpo, SEGREDO))
+    expect(resposta.status).toBe(200)
+    expect(await resposta.json()).toEqual({ status: "ok", seguidas: 2 })
   })
 
   it("falha nas campanhas não derruba o relógio das esperas", async () => {
