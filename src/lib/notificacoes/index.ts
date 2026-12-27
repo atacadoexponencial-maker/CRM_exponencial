@@ -157,3 +157,23 @@ export async function marcarTodasComoLidasDe(supabase: Banco, userId: string): P
     .is("read_at", null)
   return !error
 }
+
+/** B65-06: a escolha "Som das notificações" da pessoa. Ligado enquanto ela não desligar. */
+export async function somDasNotificacoesDe(supabase: Banco, userId: string): Promise<boolean> {
+  const { data } = await semTipos(supabase).from("profiles").select("som_notificacoes").eq("id", userId).maybeSingle()
+  return (data as { som_notificacoes?: boolean } | null)?.som_notificacoes !== false
+}
+
+/** B65-06: grava a escolha do som no perfil de quem está logado. */
+export async function gravarSomDasNotificacoes(
+  supabase: Banco,
+  userId: string,
+  ligado: boolean,
+): Promise<boolean> {
+  const { data, error } = await semTipos(supabase)
+    .from("profiles")
+    .update({ som_notificacoes: ligado })
+    .eq("id", userId)
+    .select("id")
+  return !error && (data ?? []).length === 1
+}

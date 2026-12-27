@@ -1,12 +1,13 @@
 "use client"
 
 // B65: o que o menu mostra e que muda na hora, em qualquer tela: o contador do Chat
-// (B65-01) e o número do sino (B65-02).
+// (B65-01), o número do sino (B65-02) e o toque de quando chega algo (B65-06).
 // A conta é sempre do servidor: a tela só pergunta de novo quando algo muda.
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { contarNaoLidasDoChat, contarNotificacoesNovas } from "@/app/(auth)/actions"
 import { ouvirAvisos } from "@/lib/avisos/canais"
+import { criarToque, tocarSomDeAviso } from "@/lib/avisos/som"
 import type { Alcance } from "@/lib/alcance"
 
 type Avisos = {
@@ -18,9 +19,11 @@ type Avisos = {
   chegadasNoSino: number
   /** A pessoa abriu o sino: o número some. */
   zerarSino: () => void
+  /** B65-06: a tela do Chat diz qual conversa está aberta; mensagem nela não toca. */
+  definirConversaAberta: (conversaId: string | null) => void
 }
 
-const SEM_AVISOS: Avisos = { naoLidasChat: 0, novasNoSino: 0, chegadasNoSino: 0, zerarSino: () => {} }
+const SEM_AVISOS: Avisos = { naoLidasChat: 0, novasNoSino: 0, chegadasNoSino: 0, zerarSino: () => {}, definirConversaAberta: () => {} }
 const Contexto = createContext<Avisos>(SEM_AVISOS)
 
 /** Várias mudanças seguidas viram uma pergunta só ao servidor. */
@@ -53,6 +56,7 @@ export function ProvedorDeAvisos({
   alcance,
   naoLidasIniciais,
   novasNoSinoIniciais = 0,
+  somLigado = true,
   children,
 }: {
   workspaceId: string
@@ -60,11 +64,19 @@ export function ProvedorDeAvisos({
   alcance: Alcance
   naoLidasIniciais: number
   novasNoSinoIniciais?: number
+  /** B65-06: a escolha "Som das notificações" do perfil. */
+  somLigado?: boolean
   children: React.ReactNode
 }) {
   const [naoLidasChat, setNaoLidasChat] = useState(naoLidasIniciais)
   const [novasNoSino, setNovasNoSino] = useState(novasNoSinoIniciais)
   const [chegadasNoSino, setChegadasNoSino] = useState(0)
+  // O que o toque consulta na hora, sem reabrir os canais quando muda
+  const somAtual = useRef(somLigado)
+  useEffect(() => {
+    somAtual.current = somLigado
+  })
+  const conversaAberta = useRef<string | null>(null)
 
   useEffect(() => {
     if (!workspaceId || !userId) return
@@ -89,13 +101,23 @@ export function ProvedorDeAvisos({
       recontarSino.chamar()
     }
 
+    const toque = criarToque(tocarSomDeAviso)
+    const tocar = () => {
+      if (somAtual.current) toque()
+    }
+
     const sair = ouvirAvisos({
       workspaceId,
       userId,
       alcance,
       aoMudarConversa: recontarChat.chamar,
-      aoReceberMensagem: recontarChat.chamar,
+      aoReceberMensagem: (mensagem) => {
+        recontarChat.chamar()
+        // B65-06: toca só para mensagem de cliente, e não para a conversa que está na tela
+        if (mensagem?.direction === "recebida" && mensagem.conversation_id !== conversaAberta.current) tocar()
+      },
       aoReceberNotificacao: () => {
+        tocar()
         setChegadasNoSino((n) => n + 1)
         recontarSino.chamar()
       },
@@ -119,9 +141,12 @@ export function ProvedorDeAvisos({
   }, [workspaceId, userId, alcance])
 
   const zerarSino = useCallback(() => setNovasNoSino(0), [])
+  const definirConversaAberta = useCallback((conversaId: string | null) => {
+    conversaAberta.current = conversaId
+  }, [])
   const avisos = useMemo(
-    () => ({ naoLidasChat, novasNoSino, chegadasNoSino, zerarSino }),
-    [naoLidasChat, novasNoSino, chegadasNoSino, zerarSino],
+    () => ({ naoLidasChat, novasNoSino, chegadasNoSino, zerarSino, definirConversaAberta }),
+    [naoLidasChat, novasNoSino, chegadasNoSino, zerarSino, definirConversaAberta],
   )
 
   return <Contexto.Provider value={avisos}>{children}</Contexto.Provider>
