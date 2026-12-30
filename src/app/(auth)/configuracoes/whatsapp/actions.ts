@@ -38,6 +38,7 @@ import {
   type PerfilComercial,
 } from "@/lib/whatsapp/perfil-comercial-meta"
 import { GRAPH } from "@/lib/whatsapp/versao-da-graph"
+import { pedirConjuntoDeDados } from "@/lib/whatsapp/eventos-do-meta"
 
 export type ConexaoWhatsApp = {
   id: string
@@ -46,6 +47,8 @@ export type ConexaoWhatsApp = {
   status: string
   /** B23-06: número que continua em uso no WhatsApp Business do celular. */
   emUsoNoCelular: boolean
+  /** B66-02: este número envia conversões ao Meta. */
+  eventosDoMetaLigados: boolean
 }
 
 // O tipo NÃO é reexportado daqui: arquivo "use server" só pode exportar função,
@@ -58,7 +61,7 @@ export async function listarConexaoWhatsApp(): Promise<ConexaoWhatsApp | null> {
 
   const { data } = await ssrClient
     .from("whatsapp_connections")
-    .select("id, phone_number, display_name, status, em_uso_no_celular")
+    .select("id, phone_number, display_name, status, em_uso_no_celular, meta_dataset_id")
     .eq("workspace_id", perfil.workspace_id)
     // Só a API Oficial (canal nulo é da Meta): número do canal direto não fecha o fluxo da Meta
     .or("canal.eq.meta,canal.is.null")
@@ -74,6 +77,7 @@ export async function listarConexaoWhatsApp(): Promise<ConexaoWhatsApp | null> {
     displayName: data.display_name,
     status: data.status,
     emUsoNoCelular: data.em_uso_no_celular === true,
+    eventosDoMetaLigados: Boolean(data.meta_dataset_id),
   }
 }
 
@@ -764,6 +768,8 @@ export async function completarConexaoWhatsApp(params: {
         waba_id: params.wabaId,
         access_token: accessToken,
         em_uso_no_celular: emUsoNoCelular,
+        // B66-02: conta e token novos; os eventos do Meta voltam desligados, e o Admin liga de novo
+        meta_dataset_id: null,
       })
       .eq("id", reconexao.id)
     // Outra empresa conectou o mesmo número entre a conferência e aqui: o índice único recusa.
@@ -881,6 +887,59 @@ export async function reinscreverWebhookWhatsApp(): Promise<{ erro?: string }> {
     return { erro: "Não foi possível corrigir o recebimento. Tente novamente." }
   }
 
+  return {}
+}
+
+/**
+ * B66-02: liga os eventos do Meta em um número da API Oficial. Só o Admin. O CRM pede
+ * à Meta o conjunto de dados da conta do WhatsApp Business e guarda o id; sem a
+ * permissão de eventos na conexão, a Meta recusa e nada muda.
+ */
+export async function ligarEventosDoMeta(id: string): Promise<{ erro?: string }> {
+  const { user, perfil } = await sessaoAtual()
+  if (!user || !perfil) return { erro: "Não autorizado" }
+  if (perfil.role !== "admin") return { erro: "Sem permissão" }
+
+  // B19-03: `access_token` só é legível pela chave de serviço; o filtro de empresa fica.
+  const servico = createServiceClient()
+  const { data: conexao } = await servico
+    .from("whatsapp_connections")
+    .select("id, waba_id, access_token")
+    .eq("id", id)
+    .eq("workspace_id", perfil.workspace_id)
+    .or("canal.eq.meta,canal.is.null")
+    .neq("status", "removed")
+    .maybeSingle()
+  if (!conexao?.waba_id || !conexao.access_token) return { erro: "Número não encontrado" }
+
+  const pedido = await pedirConjuntoDeDados({ wabaId: conexao.waba_id, accessToken: conexao.access_token })
+  if ("erro" in pedido) return { erro: pedido.erro }
+
+  const { error } = await servico
+    .from("whatsapp_connections")
+    .update({ meta_dataset_id: pedido.datasetId })
+    .eq("id", id)
+    .eq("workspace_id", perfil.workspace_id)
+  if (error) return { erro: "Não foi possível ligar os eventos do Meta. Tente novamente." }
+
+  revalidatePath("/configuracoes/whatsapp")
+  return {}
+}
+
+/** B66-02: desliga os eventos do Meta do número. Só o Admin. O conjunto de dados continua na Meta. */
+export async function desligarEventosDoMeta(id: string): Promise<{ erro?: string }> {
+  const { user, perfil } = await sessaoAtual()
+  if (!user || !perfil) return { erro: "Não autorizado" }
+  if (perfil.role !== "admin") return { erro: "Sem permissão" }
+
+  const { error } = await createServiceClient()
+    .from("whatsapp_connections")
+    .update({ meta_dataset_id: null })
+    .eq("id", id)
+    .eq("workspace_id", perfil.workspace_id)
+  if (error) return { erro: "Não foi possível desligar os eventos do Meta. Tente novamente." }
+
+  revalidatePath("/configuracoes/whatsapp")
   return {}
 }
 

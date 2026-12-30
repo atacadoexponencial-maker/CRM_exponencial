@@ -214,8 +214,12 @@ describe("B23-06 — Desconexão, reconexão e remoção do número em uso no ce
     const antes = await retrato()
     const chamadas = metaDeMentira({ noCelular: true })
     clienteDaVez = admin
+    // B66-02: o número tinha os eventos do Meta ligados antes de cair
+    await service.from("whatsapp_connections").update({ meta_dataset_id: "dataset-da-conta-antiga" }).eq("id", conexao)
 
     expect(await completarConexaoWhatsApp({ code: "codigo", phoneNumberId: ID_DO_NUMERO, wabaId: WABA })).toEqual({})
+    // B66-02: com conta e token novos, os eventos voltam desligados
+    expect((await service.from("whatsapp_connections").select("meta_dataset_id").eq("id", conexao).single()).data?.meta_dataset_id).toBeNull()
 
     const estado = await estadoDaConexao()
     expect(estado).toMatchObject({ id: conexao, status: "connected", state_reason: null, disconnected_at: null, access_token: "token-novo" })

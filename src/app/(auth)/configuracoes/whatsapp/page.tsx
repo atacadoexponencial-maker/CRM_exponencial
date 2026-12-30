@@ -6,6 +6,7 @@ import {
   termoDoCanalDiretoAceito,
 } from "./actions"
 import { AcoesWhatsApp } from "./acoes-whatsapp"
+import { EventosDoMeta } from "./eventos-do-meta"
 import { WizardConexao } from "./wizard-conexao"
 import { ListaNumeros } from "./canal-direto/lista-numeros"
 import type { NumeroConectado } from "./canal-direto/cartao-numero"
@@ -80,6 +81,8 @@ export default async function WhatsAppPage() {
           <h2 className="text-base font-semibold mb-5">API Oficial da Meta</h2>
           <div className="rounded-lg border p-6 max-w-md">
             <AcoesWhatsApp conexaoId={conexao.id} status={conexao.status} emUsoNoCelular={conexao.emUsoNoCelular} />
+            {/* B66-02: conversões ao Meta saem por este número */}
+            <EventosDoMeta conexaoId={conexao.id} ligados={conexao.eventosDoMetaLigados} />
           </div>
         </div>
       )}

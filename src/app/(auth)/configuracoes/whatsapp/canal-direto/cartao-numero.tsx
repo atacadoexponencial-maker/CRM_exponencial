@@ -84,6 +84,11 @@ export function CartaoNumero({
         </p>
       )}
 
+      {/* B66-02: a conversão ao Meta exige a conta da API Oficial */}
+      {numero.canal === "gateway" && (
+        <p className="mt-4 text-xs text-muted-foreground">Conversões ao Meta funcionam só em número da API Oficial</p>
+      )}
+
       {acoes && <div className="mt-4">{acoes}</div>}
     </div>
   )
