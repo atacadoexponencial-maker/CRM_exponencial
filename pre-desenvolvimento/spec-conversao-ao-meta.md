@@ -1,7 +1,7 @@
 # Spec: Conversão ao Meta nas automações
 
 > série: B66
-> estado: rascunho
+> estado: aprovada em 30/12/2026
 
 ## Visão Geral
 
@@ -309,21 +309,21 @@ anotações que explicam o que o modelo faz e o que precisa estar ligado.
 
 | ID | Suposição | Status | Resolução |
 |---|---|---|---|
-| SUP-B66-01 | O clique do anúncio só é guardado daqui para frente: contato que chegou por anúncio antes desta mudança não tem origem e cai no caso "não veio de anúncio". | aberta | — |
-| SUP-B66-02 | Só número da API Oficial envia conversão. A API de conversões do Meta para WhatsApp exige a conta comercial do WhatsApp (WABA), que o número do QR Code não tem. | aberta | — |
-| SUP-B66-03 | Empresa com mais de um número da API Oficial: a conversão sai pelo número em que o contato chegou pelo anúncio. | aberta | — |
-| SUP-B66-04 | O envio que falha não é tentado de novo sozinho; fica no histórico como falha. | aberta | — |
-| SUP-B66-05 | O Meta aceita o evento com o clique guardado mesmo que a venda feche semanas depois; a documentação não informa prazo de validade do clique. | aberta | — |
-| SUP-B66-07 | Card que chega ao Ganho sem a janela (movido por outra automação, ou por pedido do catálogo): a conversão usa a compra registrada no contato naquele dia, se houver; sem compra, sai sem valor. | aberta | — |
-| SUP-B66-08 | A janela de compra abre só no Ganho do funil Entrada. O Recompra e os funis criados pela empresa continuam como hoje. | aberta | — |
-| SUP-B66-06 | A lista de eventos do bloco tem cinco opções (Compra, Lead qualificado, Lead enviado, Pedido criado, Início de compra), das catorze que o Meta aceita. | aberta | — |
+| SUP-B66-01 | O clique do anúncio só é guardado daqui para frente: contato que chegou por anúncio antes desta mudança não tem origem e cai no caso "não veio de anúncio". | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
+| SUP-B66-02 | Só número da API Oficial envia conversão. A API de conversões do Meta para WhatsApp exige a conta comercial do WhatsApp (WABA), que o número do QR Code não tem. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
+| SUP-B66-03 | Empresa com mais de um número da API Oficial: a conversão sai pelo número em que o contato chegou pelo anúncio. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
+| SUP-B66-04 | O envio que falha não é tentado de novo sozinho; fica no histórico como falha. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
+| SUP-B66-05 | O Meta aceita o evento com o clique guardado mesmo que a venda feche semanas depois; a documentação não informa prazo de validade do clique. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
+| SUP-B66-07 | Card que chega ao Ganho sem a janela (movido por outra automação, ou por pedido do catálogo): a conversão usa a compra registrada no contato naquele dia, se houver; sem compra, sai sem valor. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
+| SUP-B66-08 | A janela de compra abre só no Ganho do funil Entrada. O Recompra e os funis criados pela empresa continuam como hoje. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
+| SUP-B66-06 | A lista de eventos do bloco tem cinco opções (Compra, Lead qualificado, Lead enviado, Pedido criado, Início de compra), das catorze que o Meta aceita. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
 
 ## Perguntas em aberto
 
 | ID | Pergunta | Status | Resposta |
 |---|---|---|---|
 | PER-B66-01 | Como a empresa liga o CRM ao Meta? (a) Pelo próprio número da API Oficial, um clique, sem colar nada; exige pedir ao Meta a permissão de eventos (`whatsapp_business_manage_events`, com análise do app) e reconectar os números. (b) A empresa cola o código do conjunto de dados e um token gerados por ela no Gerenciador de Eventos; não depende de análise, mas é mais difícil para o cliente. A spec foi escrita com a (a). | respondida | (a): sem código e sem token, "para ele não é fácil isso". Seteads, 30/12/2026. |
-| PER-B66-02 | Contato que não veio de anúncio: (a) não envia e registra no histórico (como está escrito); ou (b) envia assim mesmo, com o telefone codificado, para o Meta tentar casar com um clique dos últimos 7 dias (o Meta não garante o casamento e exige a página do Facebook da empresa). | aberta | — |
+| PER-B66-02 | Contato que não veio de anúncio: (a) não envia e registra no histórico (como está escrito); ou (b) envia assim mesmo, com o telefone codificado, para o Meta tentar casar com um clique dos últimos 7 dias (o Meta não garante o casamento e exige a página do Facebook da empresa). | respondida | (a) não envia e registra no histórico. Aprovada com a spec. Seteads, 30/12/2026. |
 | PER-B66-03 | Qual valor vai na conversão? (a) o valor da última compra registrada no contato; (b) um valor fixo digitado no bloco; (c) as duas opções no bloco, à escolha; (d) sem valor. | respondida | Nenhuma das quatro: ao mover para Ganho a pessoa registra a compra, e o valor da conversão é o dessa compra. Valor fixo não faz sentido. Seteads, 30/12/2026. |
 | PER-B66-04 | O modelo da galeria nasce com o gatilho "card movido para Ganho" só do funil Entrada, ou também do Recompra? | respondida | Só o funil Entrada. Seteads, 30/12/2026. |
 | PER-B66-05 | Ao mover para Ganho, registrar a compra é obrigatório ou dá para pular? (a) dá para pular, e a conversão sai sem valor; (b) obrigatório: sem compra, o card não vai para Ganho. | respondida | (b) obrigatório: a janela abre sozinha e "não tem como ela não preencher". Seteads, 30/12/2026. |
