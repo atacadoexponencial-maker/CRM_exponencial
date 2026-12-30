@@ -86,9 +86,9 @@ Meta atribuir a venda ao anúncio certo.
 
 #### CA-B66-06 — O valor da venda vai junto, em reais · prova: automática
 
-- **Dado** um contato com compra registrada no dia (a do movimento para Ganho)
+- **Dado** um contato com compra nos últimos 7 dias (a registrada ou confirmada no movimento para Ganho)
 - **Quando** a conversão é enviada
-- **Então** o evento leva o valor dessa compra e a moeda Real (BRL); sem compra registrada no dia, o evento sai sem valor e o histórico diz "enviada sem valor"
+- **Então** o evento leva o valor dessa compra e a moeda Real (BRL); sem compra nos últimos 7 dias, o evento sai sem valor e o histórico diz "enviada sem valor"
 
 #### CA-B66-07 — Contato que não veio de anúncio não trava o fluxo · prova: automática
 
@@ -314,7 +314,7 @@ anotações que explicam o que o modelo faz e o que precisa estar ligado.
 | SUP-B66-03 | Empresa com mais de um número da API Oficial: a conversão sai pelo número em que o contato chegou pelo anúncio. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
 | SUP-B66-04 | O envio que falha não é tentado de novo sozinho; fica no histórico como falha. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
 | SUP-B66-05 | O Meta aceita o evento com o clique guardado mesmo que a venda feche semanas depois; a documentação não informa prazo de validade do clique. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
-| SUP-B66-07 | Card que chega ao Ganho sem a janela (movido por outra automação, ou por pedido do catálogo): a conversão usa a compra registrada no contato naquele dia, se houver; sem compra, sai sem valor. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
+| SUP-B66-07 | Card que chega ao Ganho sem a janela (movido por outra automação, ou por pedido do catálogo): a conversão usa a compra mais recente do contato nos últimos 7 dias, se houver; sem compra, sai sem valor. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
 | SUP-B66-08 | A janela de compra abre só no Ganho do funil Entrada. O Recompra e os funis criados pela empresa continuam como hoje. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
 | SUP-B66-06 | A lista de eventos do bloco tem cinco opções (Compra, Lead qualificado, Lead enviado, Pedido criado, Início de compra), das catorze que o Meta aceita. | confirmada | Aprovada com a spec. Seteads, 30/12/2026. |
 
