@@ -76,11 +76,43 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
+/** Espera a conta do Chat voltar do servidor: é nessa hora que o som da mensagem sai. */
+async function contaDoChatVoltou(vezes = 1) {
+  await waitFor(() => expect(contarNaoLidasDoChat).toHaveBeenCalledTimes(vezes))
+  await act(async () => {
+    await Promise.resolve()
+    await Promise.resolve()
+  })
+}
+
 describe("B65-06 — quando o som toca", () => {
-  it("CA-B65-35: toca quando chega mensagem de cliente, fora da tela do Chat", () => {
+  it("CA-B65-35: toca quando chega mensagem de cliente, fora da tela do Chat", async () => {
     abrirCrm()
     expect(tocarSomDeAviso).not.toHaveBeenCalled()
     chegaMensagem("c-1")
+    await contaDoChatVoltou()
+    expect(tocarSomDeAviso).toHaveBeenCalledTimes(1)
+  })
+
+  it("o som da mensagem sai junto com o contador do Chat, e não antes", async () => {
+    abrirCrm()
+    let responder: (total: number) => void = () => {}
+    contarNaoLidasDoChat.mockReturnValue(new Promise<number>((resolve) => (responder = resolve)))
+    chegaMensagem("c-1")
+    await waitFor(() => expect(contarNaoLidasDoChat).toHaveBeenCalledTimes(1))
+    // O servidor ainda não respondeu: nem número, nem som
+    expect(contadorDoChat()).toBeNull()
+    expect(tocarSomDeAviso).not.toHaveBeenCalled()
+    await act(async () => responder(1))
+    expect(contadorDoChat()).toHaveTextContent("1")
+    expect(tocarSomDeAviso).toHaveBeenCalledTimes(1)
+  })
+
+  it("se a conta do Chat falhar, o som da mensagem sai assim mesmo", async () => {
+    abrirCrm()
+    contarNaoLidasDoChat.mockRejectedValue(new Error("sem rede"))
+    chegaMensagem("c-1")
+    await contaDoChatVoltou()
     expect(tocarSomDeAviso).toHaveBeenCalledTimes(1)
   })
 
@@ -100,40 +132,48 @@ describe("B65-06 — quando o som toca", () => {
     expect(sino()).toHaveAccessibleName("Notificações: 1 nova")
   })
 
-  it("CA-B65-37: não toca para a conversa que está aberta", () => {
+  it("CA-B65-37: não toca para a conversa que está aberta", async () => {
     abrirCrm({ conversaAberta: "c-1" })
     chegaMensagem("c-1")
+    await contaDoChatVoltou(1)
     expect(tocarSomDeAviso).not.toHaveBeenCalled()
     // Outra conversa, com a primeira ainda aberta, toca
     chegaMensagem("c-2")
+    await contaDoChatVoltou(2)
     expect(tocarSomDeAviso).toHaveBeenCalledTimes(1)
   })
 
-  it("CA-B65-38: não toca para mensagem enviada pelo CRM ou pelo celular da empresa", () => {
+  it("CA-B65-38: não toca para mensagem enviada pelo CRM ou pelo celular da empresa", async () => {
     abrirCrm()
     chegaMensagem("c-1", "enviada")
+    await contaDoChatVoltou(1)
     relogio += 10_000
     chegaMensagem("c-1", "outbound")
+    await contaDoChatVoltou(2)
     expect(tocarSomDeAviso).not.toHaveBeenCalled()
   })
 
-  it("CA-B65-40: cinco mensagens em menos de 3 segundos tocam uma vez só", () => {
+  it("CA-B65-40: cinco mensagens em menos de 3 segundos tocam uma vez só", async () => {
     abrirCrm()
+    // Uma a uma, cada qual com a sua conta de volta do servidor
     for (let i = 0; i < 5; i++) {
       chegaMensagem(`c-${i}`)
+      await contaDoChatVoltou(i + 1)
       relogio += 500
     }
     expect(tocarSomDeAviso).toHaveBeenCalledTimes(1)
     // Passado o intervalo, a próxima toca de novo
     relogio += INTERVALO_ENTRE_TOQUES_MS
     chegaMensagem("c-9")
+    await contaDoChatVoltou(6)
     expect(tocarSomDeAviso).toHaveBeenCalledTimes(2)
   })
 
-  it("mensagem e notificação juntas também tocam uma vez só", () => {
+  it("mensagem e notificação juntas também tocam uma vez só", async () => {
     abrirCrm()
     chegaMensagem("c-1")
     act(() => ouvintes!.aoReceberNotificacao())
+    await contaDoChatVoltou()
     expect(tocarSomDeAviso).toHaveBeenCalledTimes(1)
   })
 
@@ -143,10 +183,11 @@ describe("B65-06 — quando o som toca", () => {
     chegaMensagem("c-1")
     act(() => ouvintes!.aoReceberNotificacao())
     await waitFor(() => expect(contadorDoChat()).toHaveTextContent("1"))
+    await contaDoChatVoltou()
     expect(tocarSomDeAviso).not.toHaveBeenCalled()
   })
 
-  it("a escolha do Perfil passa a valer sem reabrir os canais", () => {
+  it("a escolha do Perfil passa a valer sem reabrir os canais", async () => {
     const tela = abrirCrm({ somLigado: true })
     const canais = ouvintes
     tela.rerender(
@@ -156,6 +197,7 @@ describe("B65-06 — quando o som toca", () => {
     )
     expect(ouvintes).toBe(canais)
     chegaMensagem("c-1")
+    await contaDoChatVoltou()
     expect(tocarSomDeAviso).not.toHaveBeenCalled()
   })
 

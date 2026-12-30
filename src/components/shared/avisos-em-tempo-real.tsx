@@ -82,12 +82,27 @@ export function ProvedorDeAvisos({
     if (!workspaceId || !userId) return
     let encerrado = false
 
+    const toque = criarToque(tocarSomDeAviso)
+    const tocar = () => {
+      if (somAtual.current) toque()
+    }
+
+    // O contador do Chat conta conversas, e isso só o servidor sabe. O som da mensagem
+    // espera essa conta voltar, para sair junto com o número e não antes dele.
+    let somDeMensagemPendente = false
+    const tocarSomDeMensagem = () => {
+      if (!somDeMensagemPendente || encerrado) return
+      somDeMensagemPendente = false
+      tocar()
+    }
     const recontarChat = comEspera(() => {
       contarNaoLidasDoChat()
         .then((total) => {
           if (!encerrado) setNaoLidasChat(total)
         })
         .catch(() => {})
+        // Se a conta falhar, o som sai assim mesmo
+        .then(tocarSomDeMensagem)
     })
     const recontarSino = comEspera(() => {
       contarNotificacoesNovas()
@@ -101,20 +116,17 @@ export function ProvedorDeAvisos({
       recontarSino.chamar()
     }
 
-    const toque = criarToque(tocarSomDeAviso)
-    const tocar = () => {
-      if (somAtual.current) toque()
-    }
-
     const sair = ouvirAvisos({
       workspaceId,
       userId,
       alcance,
       aoMudarConversa: recontarChat.chamar,
       aoReceberMensagem: (mensagem) => {
-        recontarChat.chamar()
         // B65-06: toca só para mensagem de cliente, e não para a conversa que está na tela
-        if (mensagem?.direction === "recebida" && mensagem.conversation_id !== conversaAberta.current) tocar()
+        if (mensagem?.direction === "recebida" && mensagem.conversation_id !== conversaAberta.current) {
+          somDeMensagemPendente = true
+        }
+        recontarChat.chamar()
       },
       aoReceberNotificacao: () => {
         // O número sobe no mesmo instante do som. A conta do servidor vem logo depois e
