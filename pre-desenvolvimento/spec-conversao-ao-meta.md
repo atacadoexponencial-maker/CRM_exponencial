@@ -137,6 +137,7 @@ que sai o valor da conversão.
 - Mover um card para Ganho (arrastando ou pelo painel do card) e ver a janela de registrar compra.
 - Preencher e salvar a compra: o card vai para Ganho e a compra fica no contato.
 - Cancelar: o card volta para a etapa em que estava.
+- Confirmar uma compra recente que já existe (pedido do catálogo fechado ou compra lançada à mão), em vez de registrar de novo.
 
 **Critérios de aceite:**
 
@@ -169,6 +170,18 @@ que sai o valor da conversão.
 - **Dado** a janela de registrar compra aberta pelo movimento para Ganho
 - **Quando** a pessoa tenta salvar sem valor, ou tenta mover o card direto no servidor sem compra
 - **Então** a janela pede o valor, o servidor recusa o movimento e o card continua na etapa de antes
+
+#### CA-B66-30 — Compra que já existe não é registrada duas vezes · prova: automática
+
+- **Dado** um contato com compra recente já registrada (pedido do catálogo fechado, ou compra lançada à mão), dentro do prazo da PER-B66-06
+- **Quando** a pessoa move o card dele para Ganho
+- **Então** a janela mostra essa compra com o valor e o botão "É esta venda"; ao confirmar, o card vai para Ganho, nenhuma compra nova é criada e a conversão leva o valor dessa compra
+
+#### CA-B66-31 — Dá para registrar outra compra mesmo havendo uma recente · prova: automática
+
+- **Dado** a janela mostrando uma compra recente do contato
+- **Quando** a pessoa escolhe "Registrar outra compra" e salva
+- **Então** a compra nova é criada, o card vai para Ganho e a conversão leva o valor da compra nova
 
 ### Anúncio de origem do contato (recebimento de mensagens)
 
@@ -314,3 +327,4 @@ anotações que explicam o que o modelo faz e o que precisa estar ligado.
 | PER-B66-03 | Qual valor vai na conversão? (a) o valor da última compra registrada no contato; (b) um valor fixo digitado no bloco; (c) as duas opções no bloco, à escolha; (d) sem valor. | respondida | Nenhuma das quatro: ao mover para Ganho a pessoa registra a compra, e o valor da conversão é o dessa compra. Valor fixo não faz sentido. Seteads, 30/12/2026. |
 | PER-B66-04 | O modelo da galeria nasce com o gatilho "card movido para Ganho" só do funil Entrada, ou também do Recompra? | respondida | Só o funil Entrada. Seteads, 30/12/2026. |
 | PER-B66-05 | Ao mover para Ganho, registrar a compra é obrigatório ou dá para pular? (a) dá para pular, e a conversão sai sem valor; (b) obrigatório: sem compra, o card não vai para Ganho. | respondida | (b) obrigatório: a janela abre sozinha e "não tem como ela não preencher". Seteads, 30/12/2026. |
+| PER-B66-06 | Compra de até quantos dias atrás a janela oferece como "É esta venda"? Sugestão: 7 dias. | aberta | — |
