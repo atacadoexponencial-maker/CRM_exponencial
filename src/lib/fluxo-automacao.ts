@@ -47,6 +47,8 @@ export type AcaoTipo =
   | "resolver_conversa"
   | "reabrir_conversa"
   | "criar_lembrete"
+  // B66-03
+  | "enviar_conversao_meta"
 
 /** Parâmetros de gatilho e de ação. As chaves seguem as de `automations.gatilho_config`/`acao_config`. */
 export type Parametros = Record<string, string>
@@ -252,7 +254,24 @@ export const PARAMETROS_OBRIGATORIOS_ACAO: Record<AcaoTipo, readonly string[]> =
   reabrir_conversa: [],
   // B28-01: sem `responsavel_id`, vai para o responsável pela conversa
   criar_lembrete: ["texto"],
+  // B66-03: o tipo de evento, um dos `EVENTOS_DO_META`
+  enviar_conversao_meta: ["evento"],
 }
+
+/**
+ * B66-03: eventos que a ação "enviar conversão ao Meta" oferece, com o nome que o Meta
+ * espera (`event_name`) e o rótulo em português. Cinco dos que a API de Conversões para
+ * mensagens aceita (SUP-B66-06).
+ */
+export const EVENTOS_DO_META: ReadonlyArray<{ id: string; nome: string }> = [
+  { id: "Purchase", nome: "Compra" },
+  { id: "QualifiedLead", nome: "Lead qualificado" },
+  { id: "LeadSubmitted", nome: "Lead enviado" },
+  { id: "OrderCreated", nome: "Pedido criado" },
+  { id: "InitiateCheckout", nome: "Início de compra" },
+]
+
+export const eventoDoMetaValido = (evento: string | undefined): boolean => EVENTOS_DO_META.some((e) => e.id === evento)
 
 /** Texto do lembrete criado por automação: o bastante para uma instrução (B28-01). */
 export const TEXTO_MAXIMO_DO_LEMBRETE = 500
@@ -330,6 +349,8 @@ export const ACOES_DISPONIVEIS: readonly AcaoTipo[] = [
   "enviar_midia",
   // B28-01
   "criar_lembrete",
+  // B66-03
+  "enviar_conversao_meta",
 ]
 
 /**
@@ -627,6 +648,10 @@ export function pendenciasDoFluxo(fluxo: Fluxo): PendenciasFluxo {
       } else if (ACOES_COM_TAG.includes(bloco.acao) && !tagValida(bloco.parametros.tag)) {
         anotar(bloco.id, "A tag não pode ter espaço e vai até 50 caracteres")
       }
+      // B66-03: evento fora da lista (regra mexida por fora da tela) não roda
+      if (bloco.acao === "enviar_conversao_meta" && bloco.parametros.evento?.trim() && !eventoDoMetaValido(bloco.parametros.evento)) {
+        anotar(bloco.id, "Escolha o tipo de evento da conversão")
+      }
       if (bloco.acao === "criar_lembrete") {
         if ((bloco.parametros.texto ?? "").trim().length > TEXTO_MAXIMO_DO_LEMBRETE) {
           anotar(bloco.id, `O lembrete vai até ${TEXTO_MAXIMO_DO_LEMBRETE} caracteres`)
@@ -684,7 +709,10 @@ export function respondeTodaMensagem(fluxo: Fluxo, repeticao: Repeticao): boolea
 }
 
 /** O que uma ação devolve: deu certo, ou o motivo da falha em português, para o histórico (B11-03). */
-export type ResultadoAcao = { ok: true } | { ok: false; motivo: string }
+export type ResultadoAcao =
+  // B66-03: `nota` é o que a ação feita tem a dizer no histórico ("Conversão enviada ao Meta")
+  | { ok: true; nota?: string }
+  | { ok: false; motivo: string }
 
 /** O caminho de uma execução: o mesmo que a simulação mostra, mais as ações que falharam. */
 export interface CaminhoPercorrido extends ResultadoSimulacao {
@@ -692,6 +720,8 @@ export interface CaminhoPercorrido extends ResultadoSimulacao {
   falhas: string[]
   /** Motivo de cada ação que falhou, por id. */
   motivos: Record<string, string>
+  /** B66-03: o que a ação feita anotou para o histórico, por id. */
+  notas?: Record<string, string>
   /** O que encerrou o caminho no meio: uma condição que não conseguiu consultar o banco. */
   erro?: { bloco: string; motivo: string }
   /**
@@ -774,6 +804,8 @@ export async function percorrerFluxo(
       if (!resultado.ok) {
         caminho.falhas.push(id)
         caminho.motivos[id] = resultado.motivo
+      } else if (resultado.nota) {
+        ;(caminho.notas ??= {})[id] = resultado.nota
       }
     }
 

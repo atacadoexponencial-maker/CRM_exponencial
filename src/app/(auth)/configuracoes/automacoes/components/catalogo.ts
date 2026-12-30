@@ -12,6 +12,7 @@ import {
   Gauge,
   Kanban,
   ListOrdered,
+  Megaphone,
   MessageCirclePlus,
   MessageSquare,
   MessageSquareText,
@@ -24,7 +25,7 @@ import {
   UserPen,
   Users,
 } from "lucide-react"
-import { SEM_COMPRAS, type AcaoTipo, type Fluxo, type GatilhoTipo, type VerificacaoTipo } from "@/lib/fluxo-automacao"
+import { EVENTOS_DO_META, SEM_COMPRAS, type AcaoTipo, type Fluxo, type GatilhoTipo, type VerificacaoTipo } from "@/lib/fluxo-automacao"
 import type { HorarioComercial } from "@/lib/horario-comercial"
 import { ETAPAS_ENTRADA, ETAPAS_RECOMPRA } from "../../../pipeline/etapas-e-tipos"
 import { CLASSIFICACAO_LABEL, TIPO_LABEL } from "../../../contatos/tipos-contato"
@@ -48,6 +49,8 @@ export interface OpcoesEditor {
   funis?: Array<{ id: string; nome: string; etapas: Opcao[] }>
   /** B38-04: campos personalizados da empresa, na ordem dela. */
   camposPersonalizados?: CampoParaFiltro[]
+  /** B66-03: a empresa tem número da API Oficial com os eventos do Meta ligados. */
+  eventosDoMetaLigados?: boolean
 }
 
 export type FonteOpcoes =
@@ -69,6 +72,8 @@ export type FonteOpcoes =
   | "perfisRfvDestino"
   // B43-03
   | "horas"
+  // B66-03
+  | "eventosDoMeta"
 
 export type CampoTela =
   | { chave: string; rotulo: string; tipo: "texto"; placeholder?: string }
@@ -190,6 +195,8 @@ export function opcoesDaFonte(fonte: FonteOpcoes, opcoes: OpcoesEditor): Opcao[]
       return [...opcoesDaFonte("perfisRfvDestino", opcoes), { id: SEM_COMPRAS, nome: "Sem compras" }]
     case "perfisRfvDestino":
       return PERFIS.map((p) => ({ id: p.id, nome: `${p.icone} ${p.nome}` }))
+    case "eventosDoMeta":
+      return EVENTOS_DO_META.map((e) => ({ ...e }))
     case "horas":
       return Array.from({ length: 24 }, (_, h) => ({ id: String(h), nome: `${h}h` }))
     case "camposContatoAcao":
@@ -477,6 +484,11 @@ export const ACOES: Record<AcaoTipo, { rotulo: string; icone: LucideIcon; campos
       { chave: "vence_em", rotulo: "Vence", tipo: "vencimento" },
     ],
   },
+  enviar_conversao_meta: {
+    rotulo: "Enviar conversão ao Meta",
+    icone: Megaphone,
+    campos: [{ chave: "evento", rotulo: "Tipo de evento", tipo: "opcoes", fonte: "eventosDoMeta", vazio: "Escolha o evento…" }],
+  },
 }
 
 /** Rótulo da escolha que não existe mais, no bloco e no painel (B22-27). */
@@ -551,5 +563,7 @@ export const GRUPOS_NOVO_BLOCO: Array<{ titulo: string; itens: Array<"condicao" 
   // B28-06: "iniciar sequência" saiu
   { titulo: "Funil e time", itens: ["mover_card", "atribuir_time"] },
   { titulo: "Agenda", itens: ["criar_lembrete"] },
+  // B66-03
+  { titulo: "Anúncios", itens: ["enviar_conversao_meta"] },
 ]
 

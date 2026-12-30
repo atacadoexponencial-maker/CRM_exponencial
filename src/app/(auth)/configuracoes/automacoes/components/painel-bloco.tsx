@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
+import Link from "next/link"
 import { Copy, Plus, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -253,6 +254,24 @@ export function PainelBloco({
                 Só move quem já tem card na Recompra. Um lead da Entrada ganha esse card quando chega em
                 Ganho: para levá-lo à Recompra, mova para Ganho no Funil de Entrada.
               </p>
+            )}
+            {/* B66-03: de onde vem o valor, e o aviso de que falta ligar os eventos */}
+            {bloco.acao === "enviar_conversao_meta" && (
+              <>
+                <p className="text-xs text-muted-foreground">
+                  O valor enviado é o da compra registrada quando o card vai para Ganho. Sem compra nos últimos 7
+                  dias, a conversão sai sem valor. Contato que não veio de anúncio não gera conversão.
+                </p>
+                {!opcoes.eventosDoMetaLigados && (
+                  <p className="rounded-lg bg-aviso-fundo px-3 py-2 text-xs text-aviso">
+                    Ligue os eventos do Meta em{" "}
+                    <Link href="/configuracoes/whatsapp" className="underline">
+                      Configurações &gt; WhatsApp
+                    </Link>{" "}
+                    para esta ação funcionar
+                  </p>
+                )}
+              </>
             )}
             {bloco.acao === "mover_card" && bloco.parametros.funil === "entrada" && (
               <p className="text-xs text-muted-foreground">
