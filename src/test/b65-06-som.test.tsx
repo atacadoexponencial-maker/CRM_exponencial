@@ -90,6 +90,16 @@ describe("B65-06 — quando o som toca", () => {
     expect(tocarSomDeAviso).toHaveBeenCalledTimes(1)
   })
 
+  it("o número do sino sobe no mesmo instante do som, sem esperar o servidor", () => {
+    abrirCrm()
+    const sino = () => screen.getAllByRole("button", { name: /^Notificações/ })[0]
+    expect(sino()).toHaveAccessibleName("Notificações")
+    act(() => ouvintes!.aoReceberNotificacao())
+    // Nenhuma espera: som e número já estão aí
+    expect(tocarSomDeAviso).toHaveBeenCalledTimes(1)
+    expect(sino()).toHaveAccessibleName("Notificações: 1 nova")
+  })
+
   it("CA-B65-37: não toca para a conversa que está aberta", () => {
     abrirCrm({ conversaAberta: "c-1" })
     chegaMensagem("c-1")

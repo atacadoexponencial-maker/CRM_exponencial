@@ -117,6 +117,9 @@ export function ProvedorDeAvisos({
         if (mensagem?.direction === "recebida" && mensagem.conversation_id !== conversaAberta.current) tocar()
       },
       aoReceberNotificacao: () => {
+        // O número sobe no mesmo instante do som. A conta do servidor vem logo depois e
+        // confirma: sem isso o som saía cerca de um segundo antes do número.
+        setNovasNoSino((n) => n + 1)
         tocar()
         setChegadasNoSino((n) => n + 1)
         recontarSino.chamar()
