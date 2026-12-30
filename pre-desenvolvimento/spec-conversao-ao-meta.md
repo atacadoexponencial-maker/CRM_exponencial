@@ -28,8 +28,9 @@ Meta atribuir a venda ao anúncio certo.
 
 **Componentes:**
 - Item "Enviar conversão ao Meta" no menu de novo bloco, no grupo das ações.
-- Painel do bloco com: tipo de evento (lista), valor da venda (escolha da origem do
-  valor) e aviso quando a empresa ainda não ligou os eventos do Meta.
+- Painel do bloco com: tipo de evento (lista), a explicação de que o valor enviado é o
+  da compra registrada no Ganho, e aviso quando a empresa ainda não ligou os eventos do
+  Meta.
 - Frase do bloco no desenho do fluxo (ex.: "Enviar conversão ao Meta: Compra").
 
 **Comportamentos:**
@@ -37,7 +38,6 @@ Meta atribuir a venda ao anúncio certo.
 - Escolher o tipo de evento: Compra, Lead qualificado, Lead enviado, Pedido criado,
   Início de compra (nomes do Meta: Purchase, QualifiedLead, LeadSubmitted, OrderCreated,
   InitiateCheckout).
-- Escolher o valor da venda (ver a pergunta do valor, PER-B66-03).
 - Salvar a automação com o bloco.
 - Ver o aviso de que falta ligar os eventos do Meta, com link para a tela de WhatsApp.
 
@@ -86,9 +86,9 @@ Meta atribuir a venda ao anúncio certo.
 
 #### CA-B66-06 — O valor da venda vai junto, em reais · prova: automática
 
-- **Dado** o bloco configurado para enviar valor e um valor disponível para o contato
+- **Dado** um contato com compra registrada no dia (a do movimento para Ganho)
 - **Quando** a conversão é enviada
-- **Então** o evento leva o valor e a moeda Real (BRL); sem valor disponível, o evento sai sem valor e o histórico diz "enviada sem valor"
+- **Então** o evento leva o valor dessa compra e a moeda Real (BRL); sem compra registrada no dia, o evento sai sem valor e o histórico diz "enviada sem valor"
 
 #### CA-B66-07 — Contato que não veio de anúncio não trava o fluxo · prova: automática
 
@@ -125,6 +125,45 @@ Meta atribuir a venda ao anúncio certo.
 - **Dado** um número da API Oficial com os eventos ligados e um contato que chegou por anúncio de clique para o WhatsApp
 - **Quando** o card dele é movido para Ganho, com o modelo ativo
 - **Então** o evento "Compra" aparece no Gerenciador de Eventos do Meta, no conjunto de dados daquele número
+
+### Registrar a compra ao mover o card para Ganho (Pipeline)
+
+**Descrição:** hoje, mover um card para Ganho não pede nada, então o CRM não sabe de
+quanto foi a venda. Com a mudança, ao mover para Ganho a pessoa registra a compra, na
+mesma janela de "Registrar compra" que já existe no perfil do contato. É dessa compra
+que sai o valor da conversão.
+
+**Comportamentos:**
+- Mover um card para Ganho (arrastando ou pelo painel do card) e ver a janela de registrar compra.
+- Preencher e salvar a compra: o card vai para Ganho e a compra fica no contato.
+- Pular o registro: o card vai para Ganho sem compra (ver PER-B66-05).
+- Cancelar: o card volta para a etapa em que estava.
+
+**Critérios de aceite:**
+
+#### CA-B66-25 — Mover para Ganho abre o registro de compra · prova: automática
+
+- **Dado** um card do funil Entrada fora do Ganho
+- **Quando** a pessoa o move para Ganho
+- **Então** a janela "Registrar compra" abre antes de o movimento valer
+
+#### CA-B66-26 — Salvar a compra conclui o movimento · prova: automática
+
+- **Dado** a janela de registrar compra aberta pelo movimento para Ganho
+- **Quando** a pessoa preenche o valor e salva
+- **Então** o card fica em Ganho e a compra aparece no perfil do contato, com o valor informado
+
+#### CA-B66-27 — Cancelar desfaz o movimento · prova: automática
+
+- **Dado** a janela de registrar compra aberta pelo movimento para Ganho
+- **Quando** a pessoa cancela
+- **Então** o card continua na etapa de antes e nenhuma compra é registrada
+
+#### CA-B66-28 — A automação só roda depois da compra registrada · prova: automática
+
+- **Dado** uma automação ativa com o gatilho "card movido para Ganho" e o bloco de conversão
+- **Quando** a pessoa move o card e salva a compra de R$ 500,00
+- **Então** a conversão enviada ao Meta leva R$ 500,00 (a automação não dispara antes de a compra existir)
 
 ### Anúncio de origem do contato (recebimento de mensagens)
 
@@ -257,6 +296,8 @@ anotações que explicam o que o modelo faz e o que precisa estar ligado.
 | SUP-B66-03 | Empresa com mais de um número da API Oficial: a conversão sai pelo número em que o contato chegou pelo anúncio. | aberta | — |
 | SUP-B66-04 | O envio que falha não é tentado de novo sozinho; fica no histórico como falha. | aberta | — |
 | SUP-B66-05 | O Meta aceita o evento com o clique guardado mesmo que a venda feche semanas depois; a documentação não informa prazo de validade do clique. | aberta | — |
+| SUP-B66-07 | Card que chega ao Ganho sem a janela (movido por outra automação, ou por pedido do catálogo): a conversão usa a compra registrada no contato naquele dia, se houver; sem compra, sai sem valor. | aberta | — |
+| SUP-B66-08 | A janela de compra abre só no Ganho do funil Entrada. O Recompra e os funis criados pela empresa continuam como hoje. | aberta | — |
 | SUP-B66-06 | A lista de eventos do bloco tem cinco opções (Compra, Lead qualificado, Lead enviado, Pedido criado, Início de compra), das catorze que o Meta aceita. | aberta | — |
 
 ## Perguntas em aberto
@@ -265,5 +306,6 @@ anotações que explicam o que o modelo faz e o que precisa estar ligado.
 |---|---|---|---|
 | PER-B66-01 | Como a empresa liga o CRM ao Meta? (a) Pelo próprio número da API Oficial, um clique, sem colar nada; exige pedir ao Meta a permissão de eventos (`whatsapp_business_manage_events`, com análise do app) e reconectar os números. (b) A empresa cola o código do conjunto de dados e um token gerados por ela no Gerenciador de Eventos; não depende de análise, mas é mais difícil para o cliente. A spec foi escrita com a (a). | respondida | (a): sem código e sem token, "para ele não é fácil isso". Seteads, 30/12/2026. |
 | PER-B66-02 | Contato que não veio de anúncio: (a) não envia e registra no histórico (como está escrito); ou (b) envia assim mesmo, com o telefone codificado, para o Meta tentar casar com um clique dos últimos 7 dias (o Meta não garante o casamento e exige a página do Facebook da empresa). | aberta | — |
-| PER-B66-03 | Qual valor vai na conversão? (a) o valor da última compra registrada no contato; (b) um valor fixo digitado no bloco; (c) as duas opções no bloco, à escolha; (d) sem valor. | aberta | — |
+| PER-B66-03 | Qual valor vai na conversão? (a) o valor da última compra registrada no contato; (b) um valor fixo digitado no bloco; (c) as duas opções no bloco, à escolha; (d) sem valor. | respondida | Nenhuma das quatro: ao mover para Ganho a pessoa registra a compra, e o valor da conversão é o dessa compra. Valor fixo não faz sentido. Seteads, 30/12/2026. |
 | PER-B66-04 | O modelo da galeria nasce com o gatilho "card movido para Ganho" só do funil Entrada, ou também do Recompra? | respondida | Só o funil Entrada. Seteads, 30/12/2026. |
+| PER-B66-05 | Ao mover para Ganho, registrar a compra é obrigatório ou dá para pular? (a) dá para pular, e a conversão sai sem valor; (b) obrigatório: sem compra, o card não vai para Ganho. | aberta | — |
