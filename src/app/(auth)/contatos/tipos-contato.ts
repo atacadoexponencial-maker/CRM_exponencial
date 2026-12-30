@@ -87,6 +87,8 @@ export interface ContatoPerfil extends Contato {
   timeline: EventoTimeline[]
   /** Pedidos feitos pela loja do catálogo (B16-10). */
   pedidosCatalogo?: import("../catalogo/components/lista-pedidos").PedidoResumo[]
+  /** B66-01: anúncio do Meta que trouxe o contato (título e data já formatada), ou null. */
+  anuncioDeOrigem?: { titulo: string | null; data: string } | null
 }
 
 export const CLASSIFICACAO_LABEL: Record<ClassificacaoContato, string> = {

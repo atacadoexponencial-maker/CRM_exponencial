@@ -1,4 +1,4 @@
-// B59-02 — galeria e os cinco modelos de automação. Sem rede: a sessão e o banco são falsos.
+// B59-02 — galeria e os modelos de automação (o sexto é da B66-05). Sem rede: a sessão e o banco são falsos.
 
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -63,6 +63,8 @@ const IDS = [
   "tag-por-interesse",
   "follow-up-sem-resposta",
   "boas-vindas-por-horario",
+  // B66-05
+  "avisar-o-meta-quando-a-venda-fechar",
 ]
 
 /** Sessão falsa, com um banco que guarda o que foi inserido. */
@@ -156,11 +158,11 @@ describe("B59-02 — galeria", () => {
         }),
       ).toBeTruthy()
     }
-    expect(within(galeria).getAllByText("Usar modelo")).toHaveLength(5)
+    expect(within(galeria).getAllByText("Usar modelo")).toHaveLength(IDS.length)
     return galeria
   }
 
-  it("CA-B59-14: com a lista vazia, 'Modelos' mostra os cinco", async () => {
+  it("CA-B59-14: com a lista vazia, 'Modelos' mostra todos", async () => {
     expect(MODELOS.map((m) => m.id)).toEqual(IDS)
     lista([])
     await conferirGaleria()
@@ -187,13 +189,14 @@ describe("B59-02 — galeria", () => {
     const onUsar = lista([])
     fireEvent.click(screen.getByRole("button", { name: "Conferir modelos" }))
     const galeria = await screen.findByRole("dialog")
-    expect(within(galeria).getAllByRole("listitem")).toHaveLength(5)
+    expect(within(galeria).getAllByRole("listitem")).toHaveLength(IDS.length)
     const previa: Record<string, string> = {
       "publico-para-campanha": "Entrou no perfil RFV → Adicionar tag ao contato",
       "mover-lead-que-pediu-preco": "Mensagem recebida do cliente → Condição → Mover card para etapa",
       "tag-por-interesse": "Mensagem recebida do cliente → Condição → Adicionar tag ao contato",
       "follow-up-sem-resposta": "Card movido para etapa → Enviar mensagem → Esperar → Criar lembrete na Agenda / Adicionar tag ao contato",
       "boas-vindas-por-horario": "Conversa criada → Condição → Enviar mensagem / Enviar mensagem",
+      "avisar-o-meta-quando-a-venda-fechar": "Card movido para etapa → Enviar conversão ao Meta",
     }
     for (const m of MODELOS) {
       const cartao = within(galeria).getByText(m.titulo).closest("li")!
@@ -228,7 +231,7 @@ describe("B59-02 — galeria", () => {
     expect(screen.getByRole("button", { name: "Modelos" })).toBeTruthy()
   })
 
-  it("CA-B59-14: com regras na lista, 'Modelos' mostra os cinco", async () => {
+  it("CA-B59-14: com regras na lista, 'Modelos' mostra todos", async () => {
     lista([
       {
         id: "r1",
@@ -590,7 +593,7 @@ describe("B59-02 — o desenho de cada modelo", () => {
   })
 })
 
-describe("B59-02 — os cinco modelos são coerentes", () => {
+describe("B59-02 — os modelos são coerentes", () => {
   type Caixa = {
     id: string
     x: number
@@ -626,7 +629,7 @@ describe("B59-02 — os cinco modelos são coerentes", () => {
     return Math.hypot(dx, dy)
   }
 
-  it("CA-B59-25: os cinco passam pelas regras do Salvar", () => {
+  it("CA-B59-25: todos passam pelas regras do Salvar", () => {
     for (const id of IDS) {
       const { fluxo } = modelo(id)
       expect(lerFluxo(JSON.parse(JSON.stringify(fluxo)))).toEqual(fluxo)
@@ -637,7 +640,7 @@ describe("B59-02 — os cinco modelos são coerentes", () => {
     }
   })
 
-  it("CA-B59-25: os cinco são salvos pelo servidor", async () => {
+  it("CA-B59-25: todos são salvos pelo servidor", async () => {
     for (const id of IDS) {
       const { fluxo, repeticao, titulo } = modelo(id)
       const { inseridas } = sessaoCom("admin")
@@ -646,7 +649,7 @@ describe("B59-02 — os cinco modelos são coerentes", () => {
     }
   })
 
-  it("CA-B59-25: os cinco têm anotação em cada bloco, sem nada coberto", () => {
+  it("CA-B59-25: todos têm anotação em cada bloco, sem nada coberto", () => {
     for (const id of IDS) {
       const { fluxo } = modelo(id)
       const notas = fluxo.blocos.filter((b) => b.tipo === "anotacao")
@@ -664,5 +667,68 @@ describe("B59-02 — os cinco modelos são coerentes", () => {
         }
       }
     }
+  })
+})
+
+describe("B66-05 — modelo 'Avisar o Meta quando a venda fechar'", () => {
+  const ID = "avisar-o-meta-quando-a-venda-fechar"
+
+  it("CA-B66-21: a galeria mostra o modelo, com o título e a descrição", async () => {
+    render(
+      <ListaRegras
+        regras={[]}
+        opcoes={OPCOES}
+        historicoDisponivel
+        onNova={vi.fn()}
+        onEditar={vi.fn()}
+        onAlternar={vi.fn(async () => ({}))}
+        onDuplicar={vi.fn()}
+        onVerHistorico={vi.fn()}
+        onExcluir={vi.fn(async () => ({}))}
+        onUsarModelo={vi.fn()}
+      />,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Modelos" }))
+    const galeria = await screen.findByRole("dialog")
+    const cartao = within(galeria).getByText("Avisar o Meta quando a venda fechar").closest("li")!
+    expect(
+      within(cartao).getByText("Envia a conversão de compra ao Meta, com o valor da venda, quando o card vai para Ganho no Funil de Entrada."),
+    ).toBeTruthy()
+    expect(within(cartao).getByRole("button", { name: "Usar modelo: Avisar o Meta quando a venda fechar" })).toBeTruthy()
+  })
+
+  it("CA-B66-22: 'Usar modelo' abre o editor com o gatilho do Ganho, o bloco de conversão 'Compra' e as anotações, sem gravar nada", async () => {
+    const { inseridas } = sessaoCom("admin")
+    const regra = await regraDoModelo(ID)
+    expect(regra).toMatchObject({ id: null, nome: "Avisar o Meta quando a venda fechar", ativa: false, repeticao: { modo: "sempre" } })
+    expect(executam(regra.fluxo).map(semPosicao)).toEqual([
+      { id: "gatilho", tipo: "gatilho", gatilho: "card_movido", parametros: { funil: "entrada", etapa: "ganho" } },
+      { id: "conversao", tipo: "acao", acao: "enviar_conversao_meta", parametros: { evento: "Purchase" } },
+    ])
+    expect(regra.fluxo.ligacoes).toEqual([{ de: "gatilho", saida: "proximo", para: "conversao" }])
+
+    abrirNoEditor(regra)
+    expect(screen.getByText('Quando o card entrar em "Ganho" (Funil de Entrada)')).toBeTruthy()
+    expect(screen.getByText("Enviar conversão ao Meta: Compra")).toBeTruthy()
+    expect(document.querySelectorAll(".react-flow__node-anotacao")).toHaveLength(3)
+    const notas = textoDasNotas(regra.fluxo)
+    expect(notas).toContain("Ligue os eventos do Meta em Configurações > WhatsApp")
+    expect(notas).toContain("o CRM pede o registro da compra")
+    expect(notas).toContain("Só conta para o contato que chegou por anúncio")
+    expect(inseridas).toEqual([])
+  })
+
+  it("CA-B66-23: sem alterar nada, o modelo vai ao servidor como veio, sem pendência em nenhum bloco", async () => {
+    const { inseridas } = sessaoCom("admin")
+    const regra = await regraDoModelo(ID)
+    expect(pendenciasDoFluxo(regra.fluxo)).toEqual({ porBloco: {}, gerais: [] })
+
+    abrirNoEditor(regra)
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Salvar e ativar" })))
+
+    await waitFor(() => expect(inseridas).toHaveLength(1))
+    expect(inseridas[0].fluxo).toEqual(modelo(ID).fluxo)
+    expect(screen.queryByText(/Corrija/)).toBeNull()
+    // O banco daqui é falso; a automação ligada de verdade está em b66-05-modelo-avisar-o-meta.integration.test.ts
   })
 })

@@ -334,6 +334,8 @@ function PassoDoCaminho({ passo, opcoes }: { passo: PassoGravado; opcoes: Opcoes
           ))}
       </div>
       {passo.motivo && <p className="mt-1 pl-[4.5rem] text-xs text-erro">{passo.motivo}</p>}
+      {/* B66-03: o que a ação feita anotou */}
+      {passo.nota && <p className="mt-1 pl-[4.5rem] text-xs text-muted-foreground">{passo.nota}</p>}
     </li>
   )
 }

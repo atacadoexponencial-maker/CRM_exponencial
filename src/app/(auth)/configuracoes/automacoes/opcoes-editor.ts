@@ -16,7 +16,7 @@ export async function carregarOpcoesEditor(supabase: ClienteDaSessao, workspaceI
     supabase.from("contact_tags").select("tag").eq("workspace_id", workspaceId),
     supabase.from("teams").select("id, name").eq("workspace_id", workspaceId).order("name"),
     supabase.from("quick_replies").select("id, title").eq("workspace_id", workspaceId).order("title"),
-    supabase.from("whatsapp_connections").select("id, display_name, phone_number").eq("workspace_id", workspaceId),
+    supabase.from("whatsapp_connections").select("id, display_name, phone_number, canal, status, meta_dataset_id").eq("workspace_id", workspaceId),
     supabase.from("business_hours").select("dias, inicio, fim").eq("workspace_id", workspaceId).maybeSingle(),
     // B41-04: funis da empresa e as etapas deles, na ordem
     supabase.from("funis").select("id, nome, created_at, funil_etapas (id, nome, ordem)").eq("workspace_id", workspaceId).order("created_at"),
@@ -40,5 +40,7 @@ export async function carregarOpcoesEditor(supabase: ClienteDaSessao, workspaceI
       etapas: [...(f.funil_etapas ?? [])].sort((a, b) => a.ordem - b.ordem).map((e) => ({ id: e.id, nome: e.nome })),
     })),
     camposPersonalizados: campos.map(({ id, nome, tipo, opcoes }) => ({ id, nome, tipo, opcoes })),
+    // B66-03: algum número da API Oficial em uso com os eventos do Meta ligados
+    eventosDoMetaLigados: (numeros.data ?? []).some((n) => n.canal !== "gateway" && n.status !== "removed" && Boolean(n.meta_dataset_id)),
   }
 }

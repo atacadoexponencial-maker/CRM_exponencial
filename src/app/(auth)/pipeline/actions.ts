@@ -17,6 +17,17 @@ import { passarContatosPara } from "@/lib/carteira"
 import { buscarConfigAlertas } from "@/app/(auth)/alertas/actions"
 import { limiteDeParado } from "@/lib/card-parado"
 import { calcularTempoNaEtapa } from "@/lib/tempo-na-etapa"
+import { atendenteSugerido, esquemaCompra, type CompraValidada } from "@/lib/compras"
+import {
+  CARD_MUDOU_OU_SEM_PERMISSAO,
+  COMPRA_NAO_E_MAIS_RECENTE,
+  COMPRA_OBRIGATORIA_NO_GANHO,
+  FALHA_AO_GANHAR,
+  compraRecenteDoContato,
+  inicioDaCompraRecente,
+  type CompraRecente,
+  type VendaDoGanho,
+} from "@/lib/compra-recente"
 
 // QA M4 (06/10): o histórico do painel mostrava "sondagem → catalogo_enviado".
 const ROTULO_DA_ETAPA: Record<string, string> = Object.fromEntries(
@@ -215,7 +226,57 @@ export async function criarNovoLead(telefoneDigitado: string, nome: string | nul
   return {}
 }
 
+/** B66-04: erro com mensagem para a pessoa; o resto vira a mensagem genérica. */
+class RecusaDoGanho extends Error {}
+
 export async function moverCard(cardId: string, novaEtapa: string): Promise<void> {
+  await moverCardCom(cardId, novaEtapa, null)
+}
+
+/**
+ * B66-04: a compra recente do contato do card, para a janela do movimento para Ganho
+ * oferecer "É esta venda", e quem vem marcado como atendente da venda. Lido pela sessão
+ * de quem move: só vê o card e as compras que a RLS deixa.
+ */
+export async function compraRecenteDoCard(
+  cardId: string,
+): Promise<{ compra: CompraRecente | null; atendenteSugeridoId: string | null; erro?: string }> {
+  const { supabase, user } = await sessaoAtual()
+  if (!user) return { compra: null, atendenteSugeridoId: null, erro: "Não autenticado" }
+  const { data: card } = await supabase
+    .from("pipeline_cards")
+    .select("contact_id, workspace_id, atendente_id")
+    .eq("id", cardId)
+    .maybeSingle()
+  if (!card?.contact_id || !card.workspace_id) return { compra: null, atendenteSugeridoId: null, erro: "Card não encontrado" }
+  try {
+    const compra = await compraRecenteDoContato(supabase, card.workspace_id, card.contact_id)
+    return { compra, atendenteSugeridoId: atendenteSugerido(card.atendente_id, user.id) }
+  } catch {
+    return { compra: null, atendenteSugeridoId: null, erro: "Não foi possível conferir as compras do contato. Tente de novo." }
+  }
+}
+
+/**
+ * B66-04: o único caminho da tela para o Ganho do funil de Entrada. Leva a venda junto:
+ * a compra recente que a pessoa confirmou ("É esta venda") ou uma compra nova. O card só
+ * muda de etapa com a compra garantida, e as automações só rodam depois de ela existir.
+ */
+export async function moverParaGanho(cardId: string, venda: VendaDoGanho): Promise<{ erro?: string }> {
+  if (!venda || typeof venda !== "object" || !("compraId" in venda || "compra" in venda)) {
+    return { erro: COMPRA_OBRIGATORIA_NO_GANHO }
+  }
+  try {
+    await moverCardCom(cardId, "ganho", venda)
+    return {}
+  } catch (e) {
+    return { erro: e instanceof RecusaDoGanho || (e instanceof Error && MENSAGENS_DO_MOVIMENTO.includes(e.message)) ? (e as Error).message : FALHA_AO_GANHAR }
+  }
+}
+
+const MENSAGENS_DO_MOVIMENTO = ["Usuário não autenticado", "Card não encontrado", "Sem permissão para mover este card"]
+
+async function moverCardCom(cardId: string, novaEtapa: string, venda: VendaDoGanho | null): Promise<void> {
   const supabase = await createClient()
 
   const { data: { user }, error: authError } = await supabase.auth.getUser()
@@ -223,27 +284,103 @@ export async function moverCard(cardId: string, novaEtapa: string): Promise<void
 
   const { data: card, error: cardError } = await supabase
     .from("pipeline_cards")
-    .select("etapa, contact_id, workspace_id, funil, atendente_id")
+    .select("etapa, etapa_changed_at, contact_id, workspace_id, funil, atendente_id")
     .eq("id", cardId)
     .single()
 
   if (cardError || !card) throw new Error("Card não encontrado")
+
+  // B66-04: o Ganho do funil de Entrada só vale com a compra registrada. O card sem
+  // contato não tem onde registrar: segue como antes.
+  const pedeCompra =
+    (card.funil ?? "entrada") === "entrada" && card.etapa !== "ganho" && novaEtapa === "ganho" && Boolean(card.contact_id && card.workspace_id)
+  if (pedeCompra && !venda) throw new RecusaDoGanho(COMPRA_OBRIGATORIA_NO_GANHO)
+  if (venda && !pedeCompra) throw new RecusaDoGanho("Este card não está indo para Ganho no funil de Entrada")
+
+  let compraNova: CompraValidada | null = null
+  // A compra da venda: a confirmada na janela ou a nova. Vai no gatilho, para a conversão levar o valor dela.
+  let compraDaVenda: string | undefined
+  if (venda && "compraId" in venda) {
+    // "É esta venda": a compra precisa ser deste contato, desta empresa e ainda recente
+    const { data: existente } = await supabase
+      .from("contact_purchases")
+      .select("id")
+      .eq("id", String(venda.compraId))
+      .eq("contact_id", card.contact_id!)
+      .eq("workspace_id", card.workspace_id!)
+      .gte("data", inicioDaCompraRecente())
+      .maybeSingle()
+    if (!existente) throw new RecusaDoGanho(COMPRA_NAO_E_MAIS_RECENTE)
+    compraDaVenda = existente.id
+  } else if (venda) {
+    // A mesma validação do "Registrar compra" (B30-01)
+    const validado = esquemaCompra.safeParse(venda.compra)
+    if (!validado.success) {
+      // Campo com o tipo errado só chega por fora da tela: a mensagem do Zod viria em inglês
+      const [falha] = validado.error.issues
+      throw new RecusaDoGanho(falha && falha.code !== "invalid_type" ? falha.message : "Dados da compra inválidos")
+    }
+    compraNova = validado.data
+    if (compraNova.atendenteId) {
+      const { data: atendente } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("id", compraNova.atendenteId)
+        .eq("workspace_id", card.workspace_id!)
+        .eq("status", "active")
+        .maybeSingle()
+      if (!atendente) throw new RecusaDoGanho("Atendente inválido")
+    }
+  }
 
   // B11-06: a classificação vem da etapa dos cards; o gatilho dispara no fim, se ela mudou
   const dispararClassificacao = await prepararGatilhoDeClassificacao(card.workspace_id, card.contact_id, (cards) =>
     cardsDepoisDoMovimento(cards, cardId, novaEtapa)
   )
 
-  // `select` devolve a linha alterada: sem ela, a RLS barrou sem erro (B22-22)
-  const { data: movido, error: updateError } = await supabase
+  // `select` devolve a linha alterada: sem ela, a RLS barrou sem erro (B22-22).
+  // B66-04: com venda, só move se o card ainda está na etapa lida: dois pedidos
+  // seguidos (duas abas, duas pessoas) não registram a venda duas vezes.
+  let mudanca = supabase
     .from("pipeline_cards")
     .update({ etapa: novaEtapa, etapa_changed_at: new Date().toISOString() })
     .eq("id", cardId)
-    .select("id")
-    .maybeSingle()
+  if (venda) mudanca = mudanca.eq("etapa", card.etapa)
+  const { data: movido, error: updateError } = await mudanca.select("id").maybeSingle()
 
   if (updateError) throw new Error("Erro ao mover card")
-  if (!movido) throw new Error("Sem permissão para mover este card")
+  if (!movido) throw venda ? new RecusaDoGanho(CARD_MUDOU_OU_SEM_PERMISSAO) : new Error("Sem permissão para mover este card")
+
+  // B66-04: a compra nova entra agora, antes do histórico e das automações. Quem pode
+  // mover este card já foi conferido (a etapa mudou pela RLS); a chave de serviço grava
+  // a compra da venda dele, porque fora daqui só Admin e Gerente registram compra.
+  // Se a compra não gravar, o card volta para a etapa de antes.
+  if (compraNova) {
+    const servico = createServiceClient()
+    const { data: gravada, error: erroDaCompra } = await servico.from("contact_purchases").insert({
+      contact_id: card.contact_id!,
+      workspace_id: card.workspace_id!,
+      data: compraNova.data,
+      valor: compraNova.valor,
+      pecas: compraNova.pecas,
+      desconto: compraNova.desconto,
+      forma_pagamento: compraNova.formaPagamento,
+      atendente_id: compraNova.atendenteId,
+      origem: "manual",
+    }).select("id").single()
+    if (erroDaCompra || !gravada) {
+      // Só desfaz se o card ainda está em Ganho (ninguém mexeu nele nesse meio-tempo)
+      const { error: erroAoVoltar } = await servico
+        .from("pipeline_cards")
+        .update({ etapa: card.etapa, etapa_changed_at: card.etapa_changed_at })
+        .eq("id", cardId)
+        .eq("workspace_id", card.workspace_id!)
+        .eq("etapa", "ganho")
+      if (erroAoVoltar) console.error("[pipeline] card ficou em Ganho sem compra:", cardId, erroAoVoltar.message)
+      throw new RecusaDoGanho("Erro ao registrar compra. Tente novamente.")
+    }
+    compraDaVenda = gravada.id
+  }
 
   await supabase
     .from("pipeline_card_history")
@@ -263,6 +400,7 @@ export async function moverCard(cardId: string, novaEtapa: string): Promise<void
     cardId,
     funil: card.funil ?? "entrada",
     etapa: novaEtapa,
+    ...(compraDaVenda ? { compraId: compraDaVenda } : {}),
   })
 
   // QA M2 (06/10, decisão dela em 20/10): o card da Entrada que sai de Ganho desfaz

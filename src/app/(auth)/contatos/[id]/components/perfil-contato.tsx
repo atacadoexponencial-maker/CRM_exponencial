@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { MessageSquare, ArrowLeft, Pencil, X, Trash2, Download } from "lucide-react"
+import { MessageSquare, ArrowLeft, Pencil, X, Trash2, Download, Megaphone } from "lucide-react"
 import { MenuMaisAcoes } from "@/components/shared/menu-mais-acoes"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
@@ -317,6 +317,16 @@ export function PerfilContato({ contato, papel, contactId, naLixeira, atendentes
             {/* B48-15: o que é o perfil RFV, para quem não usa os Relatórios */}
             <Ajuda termo="Perfil RFV">{AJUDA_RFV}</Ajuda>
           </div>
+          {/* B66-01: o anúncio que trouxe o contato */}
+          {contato.anuncioDeOrigem && (
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Megaphone className="size-3.5 shrink-0" />
+              <span>
+                Veio de anúncio do Meta
+                {contato.anuncioDeOrigem.titulo ? `: ${contato.anuncioDeOrigem.titulo}` : ""} · {contato.anuncioDeOrigem.data}
+              </span>
+            </p>
+          )}
         </div>
         </div>
         {/* QA M23 (06/10): no celular, "Excluir contato" ficava cortado. */}

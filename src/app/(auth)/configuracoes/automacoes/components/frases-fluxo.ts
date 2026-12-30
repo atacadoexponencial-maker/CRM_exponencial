@@ -13,6 +13,7 @@ import type {
   Verificacao,
 } from "@/lib/fluxo-automacao"
 import {
+  EVENTOS_DO_META,
   SEM_COMPRAS,
   duracaoDaEspera,
   gatilhoDoFluxo,
@@ -194,6 +195,10 @@ export function fraseAcao(bloco: BlocoAcao, opcoes: OpcoesEditor): string {
           ? ""
           : `, vence em ${plural(vencimento.quantidade, vencimento.unidade === "horas" ? "hora" : "dia", vencimento.unidade)}`
       return `Lembrete para ${para}: "${trecho(p.texto, 40)}"${quando}`
+    }
+    case "enviar_conversao_meta": {
+      const evento = EVENTOS_DO_META.find((e) => e.id === p.evento)
+      return evento ? `${rotulo}: ${evento.nome}` : rotulo
     }
   }
 }

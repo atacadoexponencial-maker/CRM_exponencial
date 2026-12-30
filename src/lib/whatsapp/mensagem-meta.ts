@@ -25,6 +25,8 @@ export interface MensagemMeta {
   document?: MidiaMeta & { caption?: string; filename?: string }
   audio?: MidiaMeta
   sticker?: MidiaMeta
+  /** B66-01: vem quando a mensagem nasce de um anúncio de clique para o WhatsApp. */
+  referral?: import("./anuncio-de-origem").ReferralDaMeta
 }
 
 /** O objeto de mídia de uma mensagem da Meta. */

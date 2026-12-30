@@ -16,7 +16,10 @@ vi.mock("@/integrations/supabase/service", () => ({ createServiceClient: vi.fn()
 
 import { createClient } from "@/integrations/supabase/server"
 import { createServiceClient } from "@/integrations/supabase/service"
-import { moverCard } from "@/app/(auth)/pipeline/actions"
+import { moverCard, moverParaGanho } from "@/app/(auth)/pipeline/actions"
+
+// B66-04: o Ganho do funil de Entrada leva a compra junto
+const VENDA = { compra: { data: "2026-12-30", valor: "100", pecas: "", desconto: "", formaPagamento: "", atendenteId: "" } }
 
 const CARD = { etapa: "negociacao", contact_id: "contato-1", workspace_id: "ws-1", funil: "entrada", atendente_id: "atendente-1" }
 
@@ -113,9 +116,11 @@ describe("B22-22 — Ganho pelo atendente cria o card de Recompra", () => {
     vi.mocked(createClient).mockResolvedValue(usuario.client as never)
     vi.mocked(createServiceClient).mockReturnValue(servico.client as never)
 
-    await moverCard("card-1", "ganho")
+    expect(await moverParaGanho("card-1", VENDA)).toEqual({})
 
-    expect(servico.inseridos).toEqual([
+    // B66-04: a compra da venda entra pela chave de serviço, antes do card da Recompra
+    expect(servico.inseridos[0]).toEqual(["contact_purchases", expect.objectContaining({ contact_id: "contato-1", workspace_id: "ws-1", valor: 100, origem: "manual" })])
+    expect(servico.inseridos.slice(1)).toEqual([
       // QA A4 (06/10): o card da Recompra herda o atendente do card da Entrada
       ["pipeline_cards", { funil: "recompra", etapa: "onboarding", contact_id: "contato-1", workspace_id: "ws-1", atendente_id: "atendente-1" }],
     ])
@@ -143,7 +148,7 @@ describe("B22-22 — Ganho pelo atendente cria o card de Recompra", () => {
     vi.mocked(createClient).mockResolvedValue(usuario.client as never)
     vi.mocked(createServiceClient).mockReturnValue(servico.client as never)
 
-    await expect(moverCard("card-1", "ganho")).rejects.toThrow("Sem permissão para mover este card")
+    expect(await moverParaGanho("card-1", VENDA)).toEqual({ erro: "Não foi possível mover: o card já mudou de etapa ou você não tem permissão. Recarregue a página." })
     expect(servico.client.from).not.toHaveBeenCalled()
     expect(disparar).not.toHaveBeenCalled()
   })

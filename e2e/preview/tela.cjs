@@ -75,6 +75,21 @@ async function moverCard(page, url, nomeContato, etapa) {
   await page.goto(`${url}/pipeline`, { waitUntil: "networkidle" })
   await page.getByText(nomeContato, { exact: true }).first().click()
   await page.getByRole("button", { name: "Mover para etapa..." }).click()
+  if (etapaId === "ganho") {
+    // B66-04: no funil de Entrada, o Ganho abre "Registrar compra"; o card só vai com a venda
+    await page.getByRole("button", { name: etapa, exact: true }).last().click()
+    const janela = page.getByRole("dialog", { name: "Registrar compra" })
+    const salvar = janela.getByRole("button", { name: "Salvar e mover para Ganho" })
+    const estaVenda = janela.getByRole("button", { name: "É esta venda" })
+    await salvar.or(estaVenda).first().waitFor({ timeout: 60000 })
+    const confirmar = (await estaVenda.isVisible()) ? estaVenda : salvar
+    if (confirmar === salvar) await janela.getByLabel("Valor pago (R$)").fill("100")
+    await confirmar.click()
+    await janela.waitFor({ state: "hidden", timeout: 60000 })
+    const env = lerEnv(url)
+    await esperarAutomacoes(bancoDeServico(env), env.B11_TESTE_WORKSPACE_ID)
+    return
+  }
   await Promise.all([
     page.waitForResponse(
       (r) =>

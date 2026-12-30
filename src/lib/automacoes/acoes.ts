@@ -24,6 +24,7 @@ import {
 import { conversaDoEvento, type ContextoDaExecucao } from "./contexto"
 import { enviarArquivo, enviarMensagemRapida, enviarTexto } from "./envio"
 import { criarLembrete } from "./lembrete"
+import { enviarConversaoAoMeta } from "./conversao-meta"
 import { dadoDoContatoValido } from "./referencias"
 import { dispararCamposAlterados } from "./gatilhos-do-crm"
 import { canonicoDoValor, conferirValor, entradaDoCanonico, valorDaLinha, type TipoDeCampo } from "@/lib/campos-personalizados"
@@ -216,6 +217,9 @@ export async function executarAcao(contexto: ContextoDaExecucao, bloco: BlocoAca
       return reabrirConversa(contexto, contactId)
     case "criar_lembrete":
       return criarLembrete(contexto, contactId, parametros)
+    // B66-03
+    case "enviar_conversao_meta":
+      return enviarConversaoAoMeta(contexto, contactId, bloco)
     default:
       return falhou("Esta ação ainda não está disponível")
   }

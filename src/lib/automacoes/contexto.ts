@@ -14,6 +14,8 @@ export type GatilhoAutomacao =
       /** "entrada", "recompra" ou o id do funil da empresa (B41-04). */
       funil: string
       etapa: string
+      /** B66-04: a compra da venda, quando o card foi a Ganho pela janela de registrar compra. */
+      compraId?: string
     }
   | {
       tipo: "conversa_criada"

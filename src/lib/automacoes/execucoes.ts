@@ -33,6 +33,8 @@ export interface PassoGravado {
   /** Nas ações: deu certo? Na condição que deu erro: `false`. */
   ok?: boolean
   motivo?: string
+  /** B66-03: nas ações feitas, o que ela anotou ("Conversão enviada ao Meta"). */
+  nota?: string
   /** No bloco "esperar": desde quando o contato espera. */
   desde?: string
   /** No bloco "esperar": quando a espera acabou, pela `saida`. */
@@ -61,6 +63,7 @@ export function passosDoCaminho(fluxo: Fluxo, caminho: CaminhoPercorrido, agora 
     if (bloco.tipo === "acao") {
       passo.ok = !caminho.falhas.includes(id)
       if (caminho.motivos[id]) passo.motivo = caminho.motivos[id]
+      if (caminho.notas?.[id]) passo.nota = caminho.notas[id]
     }
     if (caminho.erro?.bloco === id) {
       passo.ok = false
