@@ -6,6 +6,7 @@ import { assinaturaHmacValida } from "@/lib/webhooks/assinatura"
 import { transmitirMensagem } from "@/lib/whatsapp/realtime"
 import { buscarEGuardarFotoDoContato } from "@/lib/whatsapp/foto-de-perfil"
 import { lerMensagemMeta, midiaDaMensagemMeta, type MensagemMeta } from "@/lib/whatsapp/mensagem-meta"
+import { anuncioDaMensagem, guardarAnuncioDeOrigem } from "@/lib/whatsapp/anuncio-de-origem"
 import { guardarMidiaDaMeta } from "@/lib/whatsapp/midia-recebida"
 import { converterVideoRecebido, eVideoHevc } from "@/lib/whatsapp/conversao-de-video"
 import { escolherConversaDoNumero, nomeDoPerfil, statusAoReabrir, traduzirConteudo } from "@/lib/whatsapp/recebimento"
@@ -281,6 +282,16 @@ export async function POST(request: NextRequest) {
         contact = newContact
         // B45-01: todo contato nasce com card na Entrada
         await criarCardDeEntrada(supabase, workspace_id, newContact.id)
+      }
+
+      // B66-01: mensagem vinda de anúncio guarda a origem no contato (o mais novo vale)
+      const anuncio = anuncioDaMensagem(message)
+      if (anuncio) {
+        await guardarAnuncioDeOrigem(
+          supabase,
+          { workspaceId: workspace_id, contactId: contact.id, connectionId: connectionId ?? null, recebidaEm: messageAt },
+          anuncio,
+        ).catch(() => {})
       }
 
       // A caixa é por NÚMERO DONO, e não só por contato: o mesmo cliente que

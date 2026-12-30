@@ -200,7 +200,7 @@ const ETAPA_ENTRADA_LABEL: Record<string, string> = {
 }
 
 
-const PERFIL_SELECT = "id, workspace_id, name, phone_number, tipo, cidade, uf, icp, observacoes, created_at, atendente_id, photo_path"
+const PERFIL_SELECT = "id, workspace_id, name, phone_number, tipo, cidade, uf, icp, observacoes, created_at, atendente_id, photo_path, anuncio_titulo, anuncio_em"
 
 // B48-14: no fuso da empresa; antes saía no relógio do servidor, que é UTC.
 function formatarDataEvento(iso: string, fuso: string): string {
@@ -440,6 +440,8 @@ export async function buscarDadosContato(id: string): Promise<ContatoPerfil | nu
     atendente: null,
     created_at: c.created_at,
     perfilRfv: perfilDoMapa(perfis, c.id),
+    // B66-01: veio de anúncio do Meta? O clique em si não sai do servidor.
+    anuncioDeOrigem: c.anuncio_em ? { titulo: c.anuncio_titulo ?? null, data: formatarData(c.anuncio_em, fuso) } : null,
     icp: (c.icp ?? null) as ICP | null,
     tags: (tagsData ?? []).map((t: { tag: string }) => t.tag),
     observacoes: c.observacoes ?? "",
