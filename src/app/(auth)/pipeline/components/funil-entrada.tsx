@@ -14,6 +14,7 @@ import { ModalAdicionarContato } from "./modal-adicionar-contato"
 import { ZonasDeAcaoRapida } from "./zonas-de-acao-rapida"
 import { ETAPAS_ENTRADA, type CardLead } from "../etapas-e-tipos"
 import { moverCard } from "../actions"
+import { DialogoCompraDoGanho } from "./dialogo-compra-do-ganho"
 
 interface FunilEntradaProps {
   cards: CardLead[]
@@ -38,7 +39,16 @@ export function FunilEntrada({ cards, papel, atendentes, funis = [] }: FunilEntr
   // B60: com um card no ar, o rodapé mostra Ganho, Perdido e Excluir lead
   const [arrastando, setArrastando] = useState(false)
 
+  // B66-04: o card que está indo para Ganho espera a compra; só o servidor conclui o movimento
+  const [ganhoPendente, setGanhoPendente] = useState<{ id: string; nome: string } | null>(null)
+
   async function handleMoverCard(cardId: string, deEtapa: string, paraEtapa: string) {
+    const card = cards.find((c) => c.id === cardId)
+    if (paraEtapa === "ganho" && deEtapa !== "ganho" && card?.contactId) {
+      setErroMover(null)
+      setGanhoPendente({ id: cardId, nome: card.contato.nome })
+      return
+    }
     setMovendo(true)
     setErroMover(null)
     try {
@@ -83,6 +93,12 @@ export function FunilEntrada({ cards, papel, atendentes, funis = [] }: FunilEntr
           onFechar={() => setEtapaDoMais(null)}
         />
       )}
+      <DialogoCompraDoGanho
+        card={ganhoPendente}
+        atendentes={atendentes}
+        onGanho={() => { setGanhoPendente(null); router.refresh() }}
+        onCancelar={() => setGanhoPendente(null)}
+      />
       <ZonasDeAcaoRapida
         arrastando={arrastando}
         funil="entrada"

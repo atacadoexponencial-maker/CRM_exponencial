@@ -10,14 +10,15 @@
 // - A conversão sai pelo número em que o contato chegou pelo anúncio (SUP-B66-03), que
 //   precisa estar com os eventos do Meta ligados (B66-02). Tudo é lido com o filtro da
 //   empresa: a conexão de outra empresa nunca é usada.
-// - O valor é o da compra mais recente do contato nos últimos 7 dias; sem compra, o
-//   evento sai sem valor.
+// - O valor é o da compra da venda, quando o card foi a Ganho pela janela de registrar
+//   compra (B66-04); senão, o da compra mais recente do contato nos últimos 7 dias; sem
+//   compra, o evento sai sem valor.
 // - O identificador do evento é o mesmo quando a mesma execução repete o envio: o Meta
 //   conta uma venda só.
 // - Recusa do Meta vira falha no histórico, sem nova tentativa (SUP-B66-04).
 
 import { createHash } from "node:crypto"
-import { compraRecenteDoContato, type CompraRecente } from "@/lib/compra-recente"
+import { compraDoContato, compraRecenteDoContato, type CompraRecente } from "@/lib/compra-recente"
 import { eventoDoMetaValido, type BlocoAcao, type ResultadoAcao } from "@/lib/fluxo-automacao"
 import { empresaTemEventosDoMeta } from "@/lib/whatsapp/eventos-do-meta"
 import { GRAPH } from "@/lib/whatsapp/versao-da-graph"
@@ -99,7 +100,11 @@ export async function enviarConversaoAoMeta(
   // Sem conseguir ler a compra, não envia: sairia sem valor uma venda que tem valor
   let compra: CompraRecente | null
   try {
-    compra = await compraRecenteDoContato(supabase, gatilho.workspaceId, contactId)
+    // B66-04: o movimento para Ganho diz qual é a compra da venda; sem ela, a mais recente
+    const daVenda = gatilho.tipo === "card_movido" && gatilho.compraId
+      ? await compraDoContato(supabase, gatilho.workspaceId, contactId, gatilho.compraId)
+      : null
+    compra = daVenda ?? (await compraRecenteDoContato(supabase, gatilho.workspaceId, contactId))
   } catch {
     return falhou("Erro ao consultar o banco")
   }

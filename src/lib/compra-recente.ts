@@ -42,3 +42,29 @@ export async function compraRecenteDoContato(
   if (error) throw new Error(`Erro ao ler a compra recente: ${error.message}`)
   return data ? { id: data.id, valor: Number(data.valor), data: data.data, origem: data.origem } : null
 }
+
+/** B66-04: a compra indicada, se for deste contato e desta empresa; senão null. Erro do banco é lançado. */
+export async function compraDoContato(
+  supabase: SupabaseClient,
+  workspaceId: string,
+  contactId: string,
+  compraId: string,
+): Promise<CompraRecente | null> {
+  const { data, error } = await supabase
+    .from("contact_purchases")
+    .select("id, valor, data, origem")
+    .eq("id", compraId)
+    .eq("workspace_id", workspaceId)
+    .eq("contact_id", contactId)
+    .maybeSingle()
+  if (error) throw new Error(`Erro ao ler a compra: ${error.message}`)
+  return data ? { id: data.id, valor: Number(data.valor), data: data.data, origem: data.origem } : null
+}
+
+/** B66-04: o que a janela do movimento para Ganho manda: a compra que já existe ou uma nova. */
+export type VendaDoGanho = { compraId: string } | { compra: import("@/lib/compras").CompraEntrada }
+
+export const COMPRA_OBRIGATORIA_NO_GANHO = "Registre a compra para mover o card para Ganho"
+export const COMPRA_NAO_E_MAIS_RECENTE = "Essa compra não está mais entre as recentes do contato. Registre a compra de novo."
+export const FALHA_AO_GANHAR = "Não foi possível mover o card para Ganho. Tente de novo."
+export const CARD_MUDOU_OU_SEM_PERMISSAO = "Não foi possível mover: o card já mudou de etapa ou você não tem permissão. Recarregue a página."

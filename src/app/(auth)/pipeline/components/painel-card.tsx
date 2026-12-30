@@ -14,6 +14,7 @@ import { DialogoExcluirContato } from "../../contatos/components/dialogo-excluir
 import { resumoExclusaoPorCard, excluirContatoPorCard, type ResumoExclusao } from "../../contatos/lixeira/actions"
 import { TagsDoContato } from "./tags-do-contato"
 import { DialogoAgendarTarefa } from "./dialogo-agendar-tarefa"
+import { DialogoCompraDoGanho } from "./dialogo-compra-do-ganho"
 import { RegistrarCompraDialog } from "../../contatos/[id]/components/registrar-compra-dialog"
 import { atendenteSugeridoDaCompra } from "../../contatos/actions"
 import { formatarNumero } from "@/lib/whatsapp"
@@ -57,6 +58,8 @@ export function PainelCard({ card, onFechar, funil = "entrada", onMover, papel, 
   // B48-19: mover pela lista deixa o painel aberto; a etapa nova fica aqui até o
   // funil recarregar o card (o card que o funil passou é o de quando o painel abriu).
   const [etapaMovida, setEtapaMovida] = useState<string | null>(null)
+  // B66-04: no funil de Entrada, ir para Ganho abre antes o registro da compra
+  const [ganhoPendente, setGanhoPendente] = useState(false)
   const router = useRouter()
   const cardId = card?.id
 
@@ -271,6 +274,18 @@ export function PainelCard({ card, onFechar, funil = "entrada", onMover, papel, 
             {card.contactId && <TagsDoContato contactId={card.contactId} />}
           </div>
 
+          <DialogoCompraDoGanho
+            card={ganhoPendente ? { id: card.id, nome: card.contato.nome } : null}
+            atendentes={atendentes}
+            onGanho={async () => {
+              setGanhoPendente(false)
+              setEtapaMovida("ganho")
+              onMover?.()
+              setPainelData(await buscarDadosPainel(card.id))
+            }}
+            onCancelar={() => setGanhoPendente(false)}
+          />
+
           {/* Mudar etapa */}
           <div className="px-4 py-3 border-b border-border">
             <div className="relative">
@@ -289,6 +304,11 @@ export function PainelCard({ card, onFechar, funil = "entrada", onMover, papel, 
                       key={e.id}
                       disabled={movendo}
                       onClick={() => {
+                        if (e.id === "ganho" && funil === "entrada" && !funilDaEmpresa && card.contactId) {
+                          setEtapaDropdownAberto(false)
+                          setGanhoPendente(true)
+                          return
+                        }
                         setMovendo(true)
                         moverCard(card.id, e.id)
                           .then(async () => {
