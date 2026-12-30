@@ -213,6 +213,30 @@ const boasVindas: Bloco[] = [
   nota("nota-fora", X_NAO + 40, 740, "Saída não: fora do horário. Diga quando o time volta, se for sempre o mesmo horário."),
 ]
 
+// B66-05: avisa o Meta que o lead do anúncio virou venda
+const avisarOMeta: Bloco[] = [
+  { id: "gatilho", tipo: "gatilho", gatilho: "card_movido", parametros: { funil: "entrada", etapa: "ganho" }, posicao: { x: 0, y: 0 } },
+  { id: "conversao", tipo: "acao", acao: "enviar_conversao_meta", parametros: { evento: "Purchase" }, posicao: { x: 0, y: 300 } },
+  nota(
+    "nota-geral",
+    X_GERAL,
+    0,
+    "O QUE ESTE MODELO FAZ\nAvisa o Meta quando um lead que veio de anúncio vira venda. Com isso, a campanha aprende quem compra e procura mais gente parecida.\n\nANTES DE ATIVAR\nLigue os eventos do Meta em Configurações > WhatsApp, no número da API Oficial.\n\nPARA ADAPTAR\nNão precisa mudar nada. Clique em Salvar e ativar."
+  ),
+  nota(
+    "nota-gatilho",
+    X_DA_NOTA,
+    0,
+    "Dispara quando alguém move o card para Ganho no Funil de Entrada. Card movido por outra automação não conta.\n\nAo mover o card, o CRM pede o registro da compra. É o valor dela que vai para o Meta."
+  ),
+  nota(
+    "nota-conversao",
+    X_DA_NOTA,
+    300,
+    "Envia o evento Compra com o valor da venda.\n\nSó conta para o contato que chegou por anúncio de clique para o WhatsApp. Para os outros, nada é enviado, e o histórico da automação explica."
+  ),
+]
+
 export const MODELOS: readonly ModeloDeAutomacao[] = [
   {
     id: "publico-para-campanha",
@@ -259,6 +283,14 @@ export const MODELOS: readonly ModeloDeAutomacao[] = [
       blocos: boasVindas,
       ligacoes: [ligar("gatilho", "proximo", "condicao"), ligar("condicao", "sim", "dentro"), ligar("condicao", "nao", "fora")],
     },
+  },
+  {
+    id: "avisar-o-meta-quando-a-venda-fechar",
+    titulo: "Avisar o Meta quando a venda fechar",
+    descricao: "Envia a conversão de compra ao Meta, com o valor da venda, quando o card vai para Ganho no Funil de Entrada.",
+    // "Sempre": cada venda do contato conta, e o identificador do evento impede a mesma venda em dobro
+    repeticao: { modo: "sempre" },
+    fluxo: { blocos: avisarOMeta, ligacoes: [ligar("gatilho", "proximo", "conversao")] },
   },
 ]
 
