@@ -263,7 +263,7 @@ anotações que explicam o que o modelo faz e o que precisa estar ligado.
 
 | ID | Pergunta | Status | Resposta |
 |---|---|---|---|
-| PER-B66-01 | Como a empresa liga o CRM ao Meta? (a) Pelo próprio número da API Oficial, um clique, sem colar nada; exige pedir ao Meta a permissão de eventos (`whatsapp_business_manage_events`, com análise do app) e reconectar os números. (b) A empresa cola o código do conjunto de dados e um token gerados por ela no Gerenciador de Eventos; não depende de análise, mas é mais difícil para o cliente. A spec foi escrita com a (a). | aberta | — |
+| PER-B66-01 | Como a empresa liga o CRM ao Meta? (a) Pelo próprio número da API Oficial, um clique, sem colar nada; exige pedir ao Meta a permissão de eventos (`whatsapp_business_manage_events`, com análise do app) e reconectar os números. (b) A empresa cola o código do conjunto de dados e um token gerados por ela no Gerenciador de Eventos; não depende de análise, mas é mais difícil para o cliente. A spec foi escrita com a (a). | respondida | (a): sem código e sem token, "para ele não é fácil isso". Seteads, 30/12/2026. |
 | PER-B66-02 | Contato que não veio de anúncio: (a) não envia e registra no histórico (como está escrito); ou (b) envia assim mesmo, com o telefone codificado, para o Meta tentar casar com um clique dos últimos 7 dias (o Meta não garante o casamento e exige a página do Facebook da empresa). | aberta | — |
 | PER-B66-03 | Qual valor vai na conversão? (a) o valor da última compra registrada no contato; (b) um valor fixo digitado no bloco; (c) as duas opções no bloco, à escolha; (d) sem valor. | aberta | — |
 | PER-B66-04 | O modelo da galeria nasce com o gatilho "card movido para Ganho" só do funil Entrada, ou também do Recompra? | aberta | — |
